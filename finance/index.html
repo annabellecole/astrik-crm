@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Astrik Studio Finance</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <!-- Login -->
+  <section id="login" class="login hidden">
+    <div class="card">
+      <img src="logo.png" alt="Astrik Studio" class="logo">
+      <h2>Finance</h2>
+      <p class="note">Sign in with your Astrik Studio account (the same login as the CRM).</p>
+      <form id="login-form" class="stack">
+        <label>Email <input type="email" name="email" required autocomplete="username"></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password"></label>
+        <div class="toolbar">
+          <button class="btn primary" type="submit">Sign in</button>
+          <button class="btn ghost" type="button" id="magic-link">Email me a sign-in link instead</button>
+        </div>
+      </form>
+      <p id="login-msg" class="note"></p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <div id="app" class="hidden">
+    <header class="top">
+      <div class="top-inner">
+        <div class="brand">
+          <img src="logo.png" alt="Astrik Studio" class="logo">
+          <span class="brand-sub">Finance</span>
+        </div>
+        <div class="status">
+          <span id="sync-pill" class="pill">Sync status unknown</span>
+          <button class="btn small" id="sync-now">Sync now</button>
+          <button class="btn small ghost" id="sign-out">Sign out</button>
+        </div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab" role="tab" data-tab="overview">Overview</button>
+        <button class="tab" role="tab" data-tab="invoices">Invoices</button>
+        <button class="tab" role="tab" data-tab="expenses">Expenses</button>
+        <button class="tab" role="tab" data-tab="forecast">Forecast</button>
+        <button class="tab" role="tab" data-tab="tax">Tax pot</button>
+        <button class="tab" role="tab" data-tab="drafts">Drafts <span id="drafts-count" class="tag"></span></button>
+        <button class="tab" role="tab" data-tab="records">Search</button>
+        <button class="tab" role="tab" data-tab="sync">Sync and review <span id="review-count" class="tag"></span></button>
+        <button class="tab" role="tab" data-tab="settings">Settings</button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="toolbar" id="period-bar">
+        <label>Period
+          <select id="period">
+            <option value="this_tax_year">This tax year</option>
+            <option value="last_tax_year">Last tax year</option>
+            <option value="this_month">This month</option>
+            <option value="last_month">Last month</option>
+            <option value="this_quarter">This quarter</option>
+            <option value="last_quarter">Last quarter</option>
+            <option value="this_year">This calendar year</option>
+            <option value="custom">Custom dates</option>
+          </select>
+        </label>
+        <label class="custom-date hidden">From <input type="date" id="from"></label>
+        <label class="custom-date hidden">To <input type="date" id="to"></label>
+      </div>
+      <p class="disclaimer" style="margin-top:12px">Figures are mirrored from Zoho Invoice. Estimates and forecasts are labelled as such. They are not financial or tax advice; review them with your accountant.</p>
+
+      <section class="view" data-view="overview"></section>
+      <section class="view hidden" data-view="invoices"></section>
+      <section class="view hidden" data-view="expenses"></section>
+      <section class="view hidden" data-view="forecast"></section>
+      <section class="view hidden" data-view="tax"></section>
+      <section class="view hidden" data-view="drafts"></section>
+      <section class="view hidden" data-view="records"></section>
+      <section class="view hidden" data-view="sync"></section>
+      <section class="view hidden" data-view="settings"></section>
+    </main>
+    <footer class="foot"><img src="favicon.png" alt="" class="foot-mark"> Astrik Studio finance. Zoho Invoice is the source of truth. Nothing here sends invoices, moves money or contacts HMRC.</footer>
+  </div>
+
+  <dialog id="detail"><div id="detail-body"></div><div class="toolbar" style="margin-top:12px"><button class="btn" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>

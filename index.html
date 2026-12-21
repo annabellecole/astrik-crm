@@ -180,14 +180,7 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
     <section id="view-review" class="hidden"></section>
     </div>
     <div id="finance-root" class="hidden">
-      <section id="fview-overview"></section>
-      <section id="fview-cashflow" class="hidden"></section>
-      <section id="fview-invoices" class="hidden"></section>
-      <section id="fview-expenses" class="hidden"></section>
-      <section id="fview-profit" class="hidden"></section>
-      <section id="fview-taxpot" class="hidden"></section>
-      <section id="fview-drafts" class="hidden"></section>
-      <section id="fview-sync" class="hidden"></section>
+      <iframe id="fin-frame" title="Astrik Studio Finance" style="width:100%;height:calc(100vh - 140px);border:1px solid var(--line);border-radius:14px;background:var(--surface)"></iframe>
     </div>
   </main>
 </div>
@@ -226,8 +219,8 @@ sb.auth.onAuthStateChange((_e,s)=>{if(s&&$("#app").classList.contains("hidden"))
 const FTABS=["overview","cashflow","invoices","expenses","profit","taxpot","drafts","sync"];
 let SCOPE="business",BIZ="dashboard",FIN="overview",FIN_LOADED=false;
 function showBiz(n){BIZ=n;document.querySelectorAll("#biz-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===n));TABS.forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==n));}
-function showFin(n){FIN=n;document.querySelectorAll("#fin-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.ftab===n));FTABS.forEach(v=>$("#fview-"+v).classList.toggle("hidden",v!==n));}
-function setScope(s){SCOPE=s;document.querySelectorAll(".toptab").forEach(x=>x.setAttribute("aria-selected",x.dataset.scope===s));$("#business-root").classList.toggle("hidden",s!=="business");$("#finance-root").classList.toggle("hidden",s!=="finance");$("#biz-tabs").classList.toggle("hidden",s!=="business");$("#fin-tabs").classList.toggle("hidden",s!=="finance");if(s==="finance"&&!FIN_LOADED)loadFinance();}
+function showFin(n){FIN=n;}
+function setScope(s){SCOPE=s;document.querySelectorAll(".toptab").forEach(x=>x.setAttribute("aria-selected",x.dataset.scope===s));$("#business-root").classList.toggle("hidden",s!=="business");$("#finance-root").classList.toggle("hidden",s!=="finance");$("#biz-tabs").classList.toggle("hidden",s!=="business");$("#fin-tabs").classList.add("hidden");if(s==="finance"){const f=$("#fin-frame");if(f&&!f.src)f.src="finance/";if(!FIN_LOADED)loadFinance();}}
 function applyHash(){const h=(location.hash||"").replace(/^#/,"");const parts=h.split("/");const sc=parts[0],sub=parts[1];if(sc==="finance"){setScope("finance");showFin(FTABS.includes(sub)?sub:"overview");}else{setScope("business");showBiz(TABS.includes(sub)?sub:"dashboard");}}
 function go(scope,sub){location.hash=scope+"/"+sub;}
 document.querySelectorAll(".toptab").forEach(t=>t.onclick=()=>go(t.dataset.scope,t.dataset.scope==="finance"?FIN:BIZ));
@@ -476,7 +469,7 @@ function renderFinTaxpot(){const t=F.tot||{};const p=finProfit();const rate=(t.t
 function renderFinDrafts(){const d=F.dr||[];const body=!d.length?'<p class="note">No drafts waiting. When Claude or ChatGPT prepares an expense or invoice it appears here with supplier, amount, category, VAT, due date and a duplicate check, for you to approve, edit or reject before it is submitted to Zoho.</p>':d.map(x=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(x.kind||"draft")} ${x.amount!=null?("· "+gbp(x.amount)):""}</h3><span class="chip">${esc(x.status)}</span></div><p class="note">${esc(x.summary||"")}</p></div>`).join("");$("#fview-drafts").innerHTML=`<div class="sc-head"><h2>Drafts / approvals</h2><span class="note">Assistant-prepared items awaiting your approval before they go to Zoho.</span></div>${d.length?body:`<div class="card">${body}</div>`}`;}
 function renderFinSync(){const s=F.sync||{};const g=F.setg||{};$("#fview-sync").innerHTML=`<div class="sc-head"><h2>Sync / settings</h2></div><div class="card" style="margin-bottom:14px"><h3>Zoho connection</h3><p>Status: <b>${esc(s.status||"unknown")}</b>${s.zoho_org_name?(" · "+esc(s.zoho_org_name)):""}</p><p class="note">Invoices mirrored: ${s.invoice_count||0} · Expenses: ${s.expense_count||0} · Open drafts: ${s.open_drafts||0}${s.last_sync_at?(" · Last sync "+fmtDate(s.last_sync_at)):""}</p>${s.status!=='connected'?'<p class="note">Zoho is not connected yet. Connecting Zoho and running the first sync is the next step to populate real finance figures. Zoho remains the source of truth.</p>':""}${s.last_error?`<p class="banner err">${esc(s.last_error)}</p>`:""}</div><div class="card"><h3>Finance settings</h3><p class="note">Tax pot rate: ${g.tax_pot_pct!=null?g.tax_pot_pct+"%":"–"} · Accounting basis: ${esc(g.accounting_basis||"–")} · Currency: ${esc(g.base_currency||"–")} · VAT registered: ${g.vat_registered?"yes":"no"} · Approval threshold: ${g.approval_threshold_pence!=null?gbp(g.approval_threshold_pence/100):"–"}</p></div>`;}
 function renderBizFin(){const el=$("#biz-fin");if(!el)return;const t=F.tot||{};const p=finProfit();el.innerHTML=`<div class="card-head"><h2>Money (from Finance)</h2><p class="note">Zoho-mirrored figures. <a href="#finance/overview">Open Finance ›</a></p></div><div class="heroes" style="margin:8px 0 0">${fkpi("Revenue received",t.received,null,true)}${fkpi("Outstanding",t.outstanding)}${fkpi("Expenses",t.expenses)}${fkpi("Profit (cash)",p)}</div>${finEmpty()?'<p class="note" style="margin-top:8px">Connect Zoho in Finance → Sync / settings to see live figures.</p>':''}`;}
-async function loadFinance(){FIN_LOADED=true;try{const r=await Promise.all([sb.from("fin_totals").select("*").maybeSingle(),sb.from("fin_monthly").select("*"),sb.from("fin_invoices").select("*").limit(100),sb.from("fin_expenses").select("*").limit(200),sb.from("fin_drafts").select("*"),sb.from("fin_sync_status").select("*").maybeSingle(),sb.from("fin_settings").select("*").maybeSingle()]);F={tot:r[0].data,mon:r[1].data||[],inv:r[2].data||[],exp:r[3].data||[],dr:r[4].data||[],sync:r[5].data,setg:r[6].data};}catch(e){F={tot:null,mon:[],inv:[],exp:[],dr:[],sync:null,setg:null};}renderFinOverview();renderFinCashflow();renderFinInvoices();renderFinExpenses();renderFinProfit();renderFinTaxpot();renderFinDrafts();renderFinSync();renderBizFin();}
+async function loadFinance(){FIN_LOADED=true;try{const r=await Promise.all([sb.from("fin_totals").select("*").maybeSingle(),sb.from("fin_sync_status").select("*").maybeSingle()]);F={tot:r[0].data,sync:r[1].data};}catch(e){F={tot:null,sync:null};}renderBizFin();}
 
 boot();
 </script>
