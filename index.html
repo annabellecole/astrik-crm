@@ -107,6 +107,9 @@ table.sc th{color:var(--ink-2);font-weight:600}
 table.sc input{width:48px;padding:2px;text-align:center;font-size:12px;border-radius:5px}
 table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(--ink-2);background:transparent;border:0;border-top:1px dashed var(--line)}
 .nd{color:#6f6c62}
+.sc-cell.hit{background:rgba(178,207,141,0.22)}
+.sc-cell.near{background:rgba(233,196,106,0.20)}
+.sc-cell.miss{background:rgba(240,166,160,0.20)}
 .ov{color:var(--green);font-weight:700}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line);color:var(--ink);padding:10px 16px;border-radius:999px;font-size:13px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
@@ -204,7 +207,7 @@ const ALL=[...MAIN,...SIDE];
 const TABS=["dashboard","pipeline","scorecard","timeline","content","website","ai","opportunities","data","review"];
 const METRICS=[["leads","New leads"],["prospects","Prospects"],["conversations","Conversations"],["discovery_calls","Discovery calls"],["proposals_sent","Proposals"],["wins","Wins"],["outreach","Outreach"],["networking","Networking"],["coffee_chats","Coffee chats"],["follow_ups","Follow ups"],["enquiries","Enquiries"],["instagram","Instagram"],["linkedin","LinkedIn"],["tiktok","TikTok"]];
 const LOG_KINDS=["note","call","coffee","email","dm","meeting","discovery call","proposal sent","follow-up"];
-let CONTACTS=[],WEEKS=[],curPeriod=1,V={};
+let CONTACTS=[],WEEKS=[],curPeriod=1,V={},WMAP={},selWeek=null;
 const $=s=>document.querySelector(s);
 const esc=s=>(s==null?"":String(s)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const todayISO=()=>new Date().toISOString().slice(0,10);
@@ -235,24 +238,72 @@ window.addEventListener("hashchange",applyHash);
 async function loadAll(){const{data,error}=await sb.from("contacts").select("*").order("name");if(error){banner("Could not load contacts: "+error.message,true);return;}CONTACTS=data||[];const w=await sb.from("weeks").select("*").order("week_number");WEEKS=w.data||[];const t=todayISO();const cur=WEEKS.find(x=>x.week_start<=t&&x.week_end>=t);curPeriod=cur?cur.period_number:(WEEKS.length?WEEKS[WEEKS.length-1].period_number:1);banner("");renderDashboard();renderPipeline();renderScorecard();loadAnalytics();loadFinance();}
 function byStage(s){return CONTACTS.filter(c=>c.current_stage===s);}
 
+function wmv(ws,key){const r=WMAP[ws]&&WMAP[ws][key];if(!r||r.is_no_data||r.value==null)return null;return r.value;}
+function hitStats(rows){let hit=0,miss=0,nd=0;(rows||[]).forEach(r=>{if(r.resolved_value!=null&&r.target!=null){(Number(r.resolved_value)>=Number(r.target))?hit++:miss++;}else nd++;});const tot=hit+miss;return {hit,miss,nd,pct:tot?Math.round(hit/tot*100):null};}
+function cellClass(r){if(!r||r.resolved_value==null||r.target==null)return "";const ratio=Number(r.resolved_value)/Number(r.target);return ratio>=1?"hit":(ratio>=0.8?"near":"miss");}
+function kpiCell(label,key,src){const v=wmv(selWeek,key);return `<div class="hero"><span class="k">${label}</span><span class="v">${v==null?'<span class="nd" style="font-size:0.5em">No data</span>':Number(v).toLocaleString('en-GB')}</span><span class="note">${src}</span></div>`;}
+function dashFunnel(){const counts=MAIN.map(s=>byStage(s).length);const max=Math.max(1,...counts);
+ let bars=MAIN.map((s,i)=>{const n=counts[i];const w=28+72*(n/max);return `<div style="display:flex;align-items:center;gap:10px;margin:3px 0"><div style="width:150px;text-align:right;font-size:12px" class="muted">${esc(s)}</div><div style="flex:1;display:flex;justify-content:center"><div style="width:${w}%;background:var(--green);color:#212121;border-radius:6px;padding:5px 8px;font-size:12px;font-weight:700;text-align:center">${n}</div></div></div>`;}).join("");
+ const side=SIDE.map(s=>`<span class="chip">${esc(s)}: ${byStage(s).length}</span>`).join(" ");
+ return `<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Sales funnel</h2><p class="note">Live pipeline. On hold and Lost to the side.</p></div><div style="margin-top:8px">${bars}</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${side}</div></div>`;}
+function dashConversion(){const won=byStage("Won").length,prop=byStage("Proposal").length,lost=byStage("Lost").length;const live=["Connected","Conversation Started","Lead","Prospect","Discovery Call","Proposal"].reduce((a,s)=>a+byStage(s).length,0);const closed=won+lost;const rate=closed>0?Math.round(won/closed*100):null;
+ return `<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Conversion</h2></div><div class="heroes" style="margin-top:8px"><div class="hero"><span class="k">Wins recorded</span><span class="v">${won}</span></div><div class="hero"><span class="k">Live opportunities</span><span class="v">${live}</span></div><div class="hero"><span class="k">Proposals out</span><span class="v">${prop}</span></div><div class="hero"><span class="k">Working win rate</span><span class="v">${rate==null?'<span class="nd" style="font-size:0.5em">No data</span>':rate+'%'}</span><span class="note">of closed deals</span></div></div><p class="note" style="margin-top:8px">${won===0?'No wins recorded yet, so there is not enough history for a real conversion rate. It appears once deals close.':'Working estimate from closed deals so far, not a guaranteed rate.'}</p></div>`;}
+function dashChart(){const weeks=[...new Set((V.wm||[]).map(r=>r.week_start))].sort();if(weeks.length<2)return '';
+ const series=[["impressions","Impressions","#b2cf8d"],["engagement","Engagement","#d7c6c5"],["ga4_sessions","GA4 sessions","#7fa653"],["ig_profile_views","IG profile views","#5b8fd6"],["posts_total_all_channels","Posts","#e9c46a"],["ai_search_sessions","AI search","#c58fd6"],["clarity_sessions","Clarity","#8fd6c5"],["pinterest_impressions","Pinterest","#d68f8f"],["tiktok_post_views","TikTok views","#9fb0c0"]];
+ const W=760,H=200,pad=24;const x=i=>pad+(W-2*pad)*(weeks.length<=1?0:i/(weeks.length-1));
+ let paths=series.map(([key,lab,col])=>{const vals=weeks.map(w=>wmv(w,key));const mx=Math.max(1,...vals.filter(v=>v!=null));let d="",pen=false;vals.forEach((v,i)=>{if(v==null){pen=false;return;}const yy=H-pad-(H-2*pad)*(v/mx);d+=(pen?"L":"M")+x(i).toFixed(1)+" "+yy.toFixed(1)+" ";pen=true;});return d?`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" opacity="0.9"/>`:"";}).join("");
+ let legend=series.map(([key,lab,col])=>`<span style="font-size:11px;color:var(--ink-2);margin-right:10px;white-space:nowrap"><span style="display:inline-block;width:12px;height:3px;background:${col};vertical-align:middle;margin-right:4px"></span>${lab}</span>`).join("");
+ let xl=weeks.map((w,i)=>`<span style="position:absolute;left:${(x(i)/W*100).toFixed(1)}%;transform:translateX(-50%);font-size:10px;color:var(--ink-2)">${wkLabel(w)}</span>`).join("");
+ return `<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Actions vs results</h2><p class="note">Each line scaled to its own range to show its <b>shape</b> over 13 weeks. Correlation, not proof of cause. Gaps are no data. Daily view: no daily data collected yet.</p></div><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:620px;height:200px">${paths}</svg><div style="position:relative;height:14px;min-width:620px">${xl}</div></div><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px">${legend}</div></div>`;}
+function dashTopPosts(){const cm={};(V.cm||[]).forEach(m=>cm[m.post_id]=m);const ranked=(V.cp||[]).map(p=>({p,m:cm[p.id]||{}})).filter(x=>x.m.impressions!=null).sort((a,b)=>b.m.impressions-a.m.impressions);if(!ranked.length)return '';
+ const card=(x,tag)=>`<div class="card"><div class="card-head"><h3>${tag}</h3></div><div style="font-weight:600;margin-top:4px">${esc((x.p.topic||x.p.title||"").slice(0,70))}</div><p class="note">${esc(x.p.platform||"")} · ${fmtDate(x.p.posted_on)}</p><div class="heroes" style="margin-top:6px"><div class="hero"><span class="k">Impressions</span><span class="v" style="font-size:22px">${NDV(x.m.impressions)}</span></div><div class="hero"><span class="k">Engagements</span><span class="v" style="font-size:22px">${NDV((x.m.likes||0)+(x.m.comments||0)+(x.m.shares||0)+(x.m.saves||0))}</span></div><div class="hero"><span class="k">Comments</span><span class="v" style="font-size:22px">${NDV(x.m.comments)}</span></div></div>${x.p.url?`<p class="note" style="margin-top:6px"><a href="${esc(x.p.url)}" target="_blank" rel="noopener">View post ›</a></p>`:""}</div>`;
+ return `<div style="margin-bottom:16px"><div class="sc-head"><h2>Top content this period</h2><span class="note">Most seen posts. Reach builds awareness; links to enquiries are not proven.</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px">${card(ranked[0],"Top post")}${ranked[1]?card(ranked[1],"Runner-up"):""}</div></div>`;}
+function dashRecos(){const order={High:0,Medium:1,Low:2};const ops=[...(V.opp||[])].sort((a,b)=>(order[a.priority]??9)-(order[b.priority]??9)).slice(0,5);if(!ops.length)return '';const st=["not_started","in_progress","done"];const tl=t=>({fact:"FACT",correlation:"CORRELATION",hypothesis:"HYPOTHESIS"}[(t||"").toLowerCase()]||"KNOWN ATTRIBUTION");
+ let cards=ops.map(o=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(o.title)}</h3><span style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">${esc(o.priority||"")}</span><span class="chip stage">${tl(o.type)}</span></span></div><p class="note" style="margin:6px 0">${esc(o.evidence||"")}</p>${o.suggested_next_step?`<p style="font-size:13px;margin:0 0 8px"><b>Next:</b> ${esc(o.suggested_next_step)}</p>`:""}<div style="display:flex;gap:6px;flex-wrap:wrap">${st.map(s=>`<button class="btn small ${o.status===s?"primary":""}" data-ropp="${o.id}" data-st="${s}">${s.replace(/_/g," ")}</button>`).join("")}</div></div>`).join("");
+ return `<div style="margin-bottom:16px"><div class="sc-head"><h2>AI growth analyst</h2><span class="note">Top recommendations from the data, labelled by evidence strength. Mark progress so the dashboard learns what helps.</span></div>${cards}</div>`;}
+function dashHealth(){const ds=V.ds||[];const connected=ds.filter(d=>d.status==="connected").length;const warn=["Story link clicks are mostly No data in the export","GA4 has no enquiry key event, so website enquiries read as No data, not zero","TikTok has no bio link, limiting click-through","Pipeline stage history is only tracked from mid-December"];
+ let srcs=ds.slice(0,10).map(d=>`<span class="chip ${d.status==='connected'?'stage':''}">${esc(d.name)}</span>`).join(" ");
+ return `<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Data health</h2><p class="note">${connected} of ${ds.length} sources connected.</p></div><div style="margin:6px 0 10px">${srcs}</div><ul style="font-size:13px;color:var(--ink-2);line-height:1.6;margin:0;padding-left:18px">${warn.map(w=>`<li>${w}</li>`).join("")}</ul></div>`;}
 async function renderDashboard(){const soon=new Date();soon.setDate(soon.getDate()+7);const soonISO=soon.toISOString().slice(0,10);
- const active=CONTACTS.filter(c=>!SIDE.includes(c.current_stage)).length;
- const props=byStage("Proposal").length;const won=byStage("Won").length;
  const due=CONTACTS.filter(c=>c.follow_up_on&&c.follow_up_on<=soonISO&&!c.do_not_contact).sort((a,b)=>(a.follow_up_on>b.follow_up_on?1:-1));
  let dueRows=due.map(c=>`<tr data-id="${c.id}" class="durow" style="cursor:pointer"><td>${esc(c.name)}</td><td class="muted">${fmtDate(c.follow_up_on)}</td><td class="muted">${esc(c.next_action||"")}</td></tr>`).join("");
+ const dataWeeks=[...new Set((V.wm||[]).filter(r=>!r.is_no_data&&r.value!=null).map(r=>r.week_start))].sort();
+ if(selWeek===null&&dataWeeks.length)selWeek=dataWeeks[dataWeeks.length-1];
+ const weekOpts=dataWeeks.map(w=>`<option value="${w}" ${w===selWeek?"selected":""}>${wkLabel(w)} (${fmtDate(w)})</option>`).join("")||`<option>no data</option>`;
+ const selP=(WEEKS.find(x=>x.week_start===selWeek)||{}).period_number||curPeriod;
+ const period=WEEKS.filter(w=>w.period_number===selP).map(w=>w.week_start);
+ const weekHit=hitStats((V.sc||[]).filter(r=>r.week_start===selWeek));
+ const periodHit=hitStats((V.sc||[]).filter(r=>period.includes(r.week_start)&&r.week_start<=todayISO()));
  $("#view-dashboard").innerHTML=`
+  <div class="sc-head"><h2>Dashboard</h2><label style="flex-direction:row;align-items:center;gap:6px;color:var(--ink-2)">Week <select id="dash-week" style="width:auto">${weekOpts}</select></label><span class="note">Latest week with data.</span></div>
   <div class="heroes">
-   <div class="hero accent"><span class="k">Active pipeline</span><span class="v">${active}</span></div>
-   <div class="hero"><span class="k">Proposals out</span><span class="v">${props}</span></div>
-   <div class="hero"><span class="k">Won</span><span class="v">${won}</span></div>
-   <div class="hero"><span class="k">Follow ups due (7 days)</span><span class="v">${due.length}</span></div>
+   <div class="hero accent"><span class="k">Targets hit · ${wkLabel(selWeek)}</span><span class="v">${weekHit.pct==null?'<span class="nd" style="font-size:0.5em">No data</span>':weekHit.pct+'%'}</span><span class="note">${weekHit.hit} hit · ${weekHit.miss} missed · ${weekHit.nd} no data</span></div>
+   <div class="hero"><span class="k">Targets hit · period to date</span><span class="v">${periodHit.pct==null?'<span class="nd" style="font-size:0.5em">No data</span>':periodHit.pct+'%'}</span><span class="note">${periodHit.hit} hit · ${periodHit.miss} missed</span></div>
+   ${kpiCell("Posts published","posts_total_all_channels","Vista + TikTok")}
+   ${kpiCell("Impressions","impressions","cross-channel")}
+   ${kpiCell("Engagement","engagement","cross-channel")}
+   ${kpiCell("IG profile views","ig_profile_views","Instagram")}
+   ${kpiCell("GA4 sessions","ga4_sessions","GA4")}
+   ${kpiCell("Clarity sessions","clarity_sessions","Clarity")}
+   ${kpiCell("1:1s / coffees","coffee_1to1_likely","diary")}
+   ${kpiCell("Form enquiries","genuine_form_enquiries","HubSpot")}
+   ${kpiCell("New leads","new_leads","pipeline")}
   </div>
+  ${dashFunnel()}
+  ${dashConversion()}
+  ${dashChart()}
+  ${dashTopPosts()}
+  ${dashRecos()}
+  ${dashHealth()}
   <div id="biz-fin" class="card" style="margin-bottom:16px"><p class="note">Loading finance…</p></div>
   <div class="card">
    <div class="card-head"><h2>Follow ups coming up</h2><p class="note">Next seven days, click a row to open the contact.</p></div>
    ${due.length?`<table style="width:100%;font-size:13px;margin-top:8px"><thead><tr><th style="text-align:left">Contact</th><th style="text-align:left">Due</th><th style="text-align:left">Next action</th></tr></thead><tbody>${dueRows}</tbody></table>`:'<p class="note">Nothing due in the next seven days.</p>'}
   </div>`;
  document.querySelectorAll(".durow").forEach(r=>r.onclick=()=>openDrawer(r.dataset.id));
+ const wsel=$("#dash-week");if(wsel)wsel.onchange=()=>{selWeek=wsel.value;renderDashboard();};
+ document.querySelectorAll("[data-ropp]").forEach(b=>b.onclick=async()=>{const{error}=await sb.from("opportunities").update({status:b.dataset.st}).eq("id",b.dataset.ropp);if(!error){const o=(V.opp||[]).find(x=>x.id===b.dataset.ropp);if(o)o.status=b.dataset.st;toast("Updated");renderDashboard();}else toast("Failed");});
+ renderBizFin();
 }
 
 function renderPipeline(){const max=Math.max(1,...MAIN.map(s=>byStage(s).length));
@@ -323,8 +374,9 @@ async function renderScorecard(){const periods=[...new Set(WEEKS.map(w=>w.period
  const{data:rows}=await sb.from("v_scorecard").select("*").in("week_start",starts.length?starts:["1900-01-01"]);
  const map={};(rows||[]).forEach(r=>{map[r.metric+"|"+r.week_start]=r;});
  let head=`<th class="metric">Metric</th>`+pw.map(w=>`<th>W${w.week_number}</th>`).join("");
- let body=METRICS.map(([key,label])=>{let tds=pw.map(w=>{const r=map[key+"|"+w.week_start]||{};const rv=r.resolved_value;const ov=r.is_override?" ov":"";return `<td><input data-m="${key}" data-w="${w.week_start}" data-k="actual" class="${ov}" value="${rv===null||rv===undefined?"":rv}" title="${r.is_override?"manual":(r.is_stage?"auto":"")}"><br><input class="tgt" data-m="${key}" data-w="${w.week_start}" data-k="target" value="${r.target==null?"":r.target}" placeholder="tgt"></td>`;}).join("");return `<tr><td class="metric">${label}</td>${tds}</tr>`;}).join("");
- $("#view-scorecard").innerHTML=`<div class="sc-head"><h2>Scorecard</h2><button class="btn small" id="sc-prev">\u25c0</button><span class="pill">Period ${curPeriod}</span><button class="btn small" id="sc-next">\u25b6</button><span class="note">Top number is actual (your edits win, shown green). Bottom is target. A dash means no data, never zero.</span></div><div class="sc-wrap card"><table class="sc"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+ let body=METRICS.map(([key,label])=>{let tds=pw.map(w=>{const r=map[key+"|"+w.week_start]||{};const rv=r.resolved_value;const ov=r.is_override?" ov":"";return `<td class="sc-cell ${cellClass(r)}"><input data-m="${key}" data-w="${w.week_start}" data-k="actual" class="${ov}" value="${rv===null||rv===undefined?"":rv}" title="${r.is_override?"manual":(r.is_stage?"auto":"")}"><br><input class="tgt" data-m="${key}" data-w="${w.week_start}" data-k="target" value="${r.target==null?"":r.target}" placeholder="tgt"></td>`;}).join("");return `<tr><td class="metric">${label}</td>${tds}</tr>`;}).join("");
+ const sh=hitStats(Object.values(map));
+ $("#view-scorecard").innerHTML=`<div class="sc-head"><h2>Scorecard</h2><button class="btn small" id="sc-prev">\u25c0</button><span class="pill">Period ${curPeriod}</span><button class="btn small" id="sc-next">\u25b6</button><span class="pill live">${sh.pct==null?'No data':sh.pct+'% targets hit'}</span><span class="note">Green hit target, red missed, amber close, grey no data. Top number is actual (your edits win). A dash means no data, never zero.</span></div><div class="sc-wrap card"><table class="sc"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
  $("#sc-prev").onclick=()=>{const i=periods.indexOf(curPeriod);if(i>0){curPeriod=periods[i-1];renderScorecard();}};
  $("#sc-next").onclick=()=>{const i=periods.indexOf(curPeriod);if(i<periods.length-1){curPeriod=periods[i+1];renderScorecard();}};
  $("#view-scorecard").querySelectorAll("input").forEach(inp=>inp.addEventListener("change",scEdit));
@@ -347,8 +399,11 @@ async function loadAnalytics(){
   sb.from("ai_visibility").select("*"),
   sb.from("opportunities").select("*"),
   sb.from("data_sources").select("*").order("name")]);
- V={wm:wm.data||[],cp:cp.data||[],cm:cm.data||[],ww:ww.data||[],ps:ps.data||[],rs:rs.data||[],ai:ai.data||[],opp:opp.data||[],ds:ds.data||[]};
- renderTimeline();renderContent("all");renderWebsite();renderAI();renderOpps();renderDataSources();renderReview();
+ const sc=await sb.from("v_scorecard").select("*");
+ V={wm:wm.data||[],cp:cp.data||[],cm:cm.data||[],ww:ww.data||[],ps:ps.data||[],rs:rs.data||[],ai:ai.data||[],opp:opp.data||[],ds:ds.data||[],sc:sc.data||[]};
+ WMAP={};(V.wm).forEach(r=>{(WMAP[r.week_start]=WMAP[r.week_start]||{})[r.metric_key]=r;});
+ const dw=[...new Set(V.wm.filter(r=>!r.is_no_data&&r.value!=null).map(r=>r.week_start))].sort();if(selWeek===null&&dw.length)selWeek=dw[dw.length-1];
+ renderTimeline();renderContent("all");renderWebsite();renderAI();renderOpps();renderDataSources();renderReview();renderDashboard();
 }
 function renderTimeline(){
  const weeks=[...new Set(V.wm.map(r=>r.week_start))].sort();
