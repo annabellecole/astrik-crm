@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{color-scheme:dark;--page:#212121;--surface:#2a2a28;--surface-2:#33332f;--line:#3d3d38;--ink:#e9e5d5;--ink-2:#aaa696;--green:#b2cf8d;--pink:#d7c6c5;--dark-green:#32472b;--blue:#3f70b6;--bad:#f0a6a0;--radius:18px}
 *{box-sizing:border-box}
@@ -216,11 +217,10 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
     </nav>
     <nav class="tabs fin-tabs hidden" id="fin-tabs" role="tablist">
       <button class="tab" role="tab" data-ftab="overview" aria-selected="true">Overview</button>
-      <button class="tab" role="tab" data-ftab="cashflow" aria-selected="false">Cash flow</button>
       <button class="tab" role="tab" data-ftab="invoices" aria-selected="false">Invoices</button>
       <button class="tab" role="tab" data-ftab="expenses" aria-selected="false">Expenses</button>
-      <button class="tab" role="tab" data-ftab="profit" aria-selected="false">Profit</button>
-      <button class="tab" role="tab" data-ftab="taxpot" aria-selected="false">Tax pot</button>
+      <button class="tab" role="tab" data-ftab="forecast" aria-selected="false">Forecast</button>
+      <button class="tab" role="tab" data-ftab="tax" aria-selected="false">Tax pot</button>
       <button class="tab" role="tab" data-ftab="drafts" aria-selected="false">Drafts / approvals</button>
       <button class="tab" role="tab" data-ftab="sync" aria-selected="false">Sync / settings</button>
     </nav>
@@ -240,12 +240,23 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
     <section id="view-review" class="hidden"></section>
     </div>
     <div id="finance-root" class="hidden">
+      <div id="fin-period-bar" class="hidden" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+        <label>Period <select id="fin-period" class="tgt-in" style="width:auto">
+          <option value="this_tax_year">This tax year</option>
+          <option value="last_tax_year">Last tax year</option>
+          <option value="this_month">This month</option>
+          <option value="last_month">Last month</option>
+          <option value="this_quarter">This quarter</option>
+          <option value="last_quarter">Last quarter</option>
+          <option value="this_year">This calendar year</option>
+        </select></label>
+        <span class="note">UK tax year starts 6 April.</span>
+      </div>
       <section id="fview-overview"></section>
-      <section id="fview-cashflow" class="hidden"></section>
       <section id="fview-invoices" class="hidden"></section>
       <section id="fview-expenses" class="hidden"></section>
-      <section id="fview-profit" class="hidden"></section>
-      <section id="fview-taxpot" class="hidden"></section>
+      <section id="fview-forecast" class="hidden"></section>
+      <section id="fview-tax" class="hidden"></section>
       <section id="fview-drafts" class="hidden"></section>
       <section id="fview-sync" class="hidden"></section>
     </div>
@@ -283,19 +294,20 @@ $("#signout").onclick=async()=>{await sb.auth.signOut();location.reload();};
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(session){$("#login").classList.add("hidden");$("#app").classList.remove("hidden");$("#who").textContent=session.user.email;await loadAll();applyHash();}else{$("#login").classList.remove("hidden");$("#app").classList.add("hidden");}}
 sb.auth.onAuthStateChange((_e,s)=>{if(s&&$("#app").classList.contains("hidden"))boot();});
 
-const FTABS=["overview","cashflow","invoices","expenses","profit","taxpot","drafts","sync"];
+const FTABS=["overview","invoices","expenses","forecast","tax","drafts","sync"];
 let SCOPE="business",BIZ="dashboard",FIN="overview",FIN_LOADED=false;
 function showBiz(n){BIZ=n;document.querySelectorAll("#biz-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===n));TABS.forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==n));}
-function showFin(n){FIN=n;document.querySelectorAll("#fin-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.ftab===n));FTABS.forEach(v=>$("#fview-"+v).classList.toggle("hidden",v!==n));}
-function setScope(s){SCOPE=s;document.querySelectorAll(".toptab").forEach(x=>x.setAttribute("aria-selected",x.dataset.scope===s));$("#business-root").classList.toggle("hidden",s!=="business");$("#finance-root").classList.toggle("hidden",s!=="finance");$("#biz-tabs").classList.toggle("hidden",s!=="business");$("#fin-tabs").classList.toggle("hidden",s!=="finance");if(s==="finance"&&!FIN_LOADED)loadFinance();}
+function showFin(n){FIN=n;document.querySelectorAll("#fin-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.ftab===n));FTABS.forEach(v=>$("#fview-"+v).classList.toggle("hidden",v!==n));const pb=$("#fin-period-bar");if(pb)pb.classList.toggle("hidden",["drafts","sync"].includes(n));finRender(n);}
+function setScope(s){SCOPE=s;document.querySelectorAll(".toptab").forEach(x=>x.setAttribute("aria-selected",x.dataset.scope===s));$("#business-root").classList.toggle("hidden",s!=="business");$("#finance-root").classList.toggle("hidden",s!=="finance");$("#biz-tabs").classList.toggle("hidden",s!=="business");$("#fin-tabs").classList.toggle("hidden",s!=="finance");}
 function applyHash(){const h=(location.hash||"").replace(/^#/,"");const parts=h.split("/");const sc=parts[0],sub=parts[1];if(sc==="finance"){setScope("finance");showFin(FTABS.includes(sub)?sub:"overview");}else{setScope("business");showBiz(TABS.includes(sub)?sub:"dashboard");}}
 function go(scope,sub){location.hash=scope+"/"+sub;}
 document.querySelectorAll(".toptab").forEach(t=>t.onclick=()=>go(t.dataset.scope,t.dataset.scope==="finance"?FIN:BIZ));
 document.querySelectorAll("#biz-tabs .tab").forEach(t=>t.onclick=()=>go("business",t.dataset.tab));
 document.querySelectorAll("#fin-tabs .tab").forEach(t=>t.onclick=()=>go("finance",t.dataset.ftab));
+{const _fp=$("#fin-period");if(_fp)_fp.onchange=()=>finRender(FIN);}
 window.addEventListener("hashchange",applyHash);
 
-async function loadAll(){const{data,error}=await sb.from("contacts").select("*").order("name");if(error){banner("Could not load contacts: "+error.message,true);return;}CONTACTS=data||[];const w=await sb.from("weeks").select("*").order("week_number");WEEKS=w.data||[];const t=todayISO();const cur=WEEKS.find(x=>x.week_start<=t&&x.week_end>=t);curPeriod=cur?cur.period_number:(WEEKS.length?WEEKS[WEEKS.length-1].period_number:1);banner("");renderDashboard();renderPipeline();renderScorecard();loadAnalytics();loadFinance();}
+async function loadAll(){const{data,error}=await sb.from("contacts").select("*").order("name");if(error){banner("Could not load contacts: "+error.message,true);return;}CONTACTS=data||[];const w=await sb.from("weeks").select("*").order("week_number");WEEKS=w.data||[];const t=todayISO();const cur=WEEKS.find(x=>x.week_start<=t&&x.week_end>=t);curPeriod=cur?cur.period_number:(WEEKS.length?WEEKS[WEEKS.length-1].period_number:1);banner("");renderDashboard();renderPipeline();renderScorecard();loadAnalytics();}
 function byStage(s){return CONTACTS.filter(c=>c.current_stage===s);}
 
 function wmv(ws,key){const r=WMAP[ws]&&WMAP[ws][key];if(!r||r.is_no_data||r.value==null)return null;return r.value;}
@@ -696,29 +708,131 @@ function nxPush(){const weeks=Number(NX_T.__weeks)||13;const t=nxTargetsPayload(
  $("#nxp-go").onclick=async()=>{$("#nxp-go").disabled=true;const plan=await nxSave(true);const{data,error}=await sb.rpc('apply_next_scorecard',{p_targets:t,p_weeks:weeks,p_plan_id:plan?plan.id:null});if(error){toast('Push failed: '+error.message);$("#nxp-go").disabled=false;return;}closeModal();toast('Next scorecard set for period '+(data&&data.target_period));const sc=await sb.from('v_scorecard').select('*');V.sc=sc.data||V.sc;renderScorecard();};
 }
 
-/* ---- FINANCE (reads org-gated bridge views; Zoho is source of truth) ---- */
-let F={};
-const gbp=v=>'£'+Number(v||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
-function finEmpty(){const s=F.sync||{};const hasCounts=(s.invoice_count||0)>0||(s.expense_count||0)>0;const t=F.tot||{};const hasTot=t&&((t.invoiced||0)>0||(t.received||0)>0||(t.expenses||0)>0);return !(hasCounts||hasTot);}
-function fval(v){return finEmpty()?'<span class="nd" style="font-size:0.5em">No data</span>':gbp(v);}
-function fkpi(label,val,sub,accent){return `<div class="hero${accent?' accent':''}"><span class="k">${label}</span><span class="v">${fval(val)}</span>${sub?`<span class="note">${sub}</span>`:''}</div>`;}
-function finProfit(){const t=F.tot||{};return (t.received||0)-(t.expenses||0);}
-function finBannerHTML(){const s=F.sync||{};const last=s.last_sync_at?(' Last synced '+fmtDate(s.last_sync_at)+'.'):'';if(finEmpty())return `<div class="banner"><b>No finance data yet.</b> Zoho is the source of truth; figures appear here once a sync has run.${last}</div>`;const live=s.status==='connected';return `<div class="banner">Figures are mirrored from Zoho, which stays the source of truth.${last} ${live?'Live auto-sync is connected.':'Live auto-sync is not connected yet, so figures refresh when a sync is run rather than automatically.'}</div>`;}
-function renderFinOverview(){const t=F.tot||{};const p=finProfit();const rate=(t.tax_pot_pct!=null?t.tax_pot_pct:25);const taxpot=p>0?p*rate/100:0;$("#fview-overview").innerHTML=finBannerHTML()+`<div class="sc-head"><h2>Finance overview</h2><span class="note">Zoho is the source of truth; Supabase mirrors it for reporting. Figures are actual unless labelled estimate.</span></div><div class="heroes">${fkpi("Revenue invoiced",t.invoiced)}${fkpi("Revenue received",t.received,null,true)}${fkpi("Outstanding",t.outstanding)}${fkpi("Overdue",t.overdue)}${fkpi("Expenses",t.expenses)}${fkpi("Profit (cash)",p,"received minus expenses")}${fkpi("Tax pot (estimate)",taxpot,rate+"% of profit")}</div>`;}
-function monTable(){const rows=(F.mon||[]).slice().reverse();if(finEmpty()||!rows.length)return '<p class="note">No data yet. Figures appear once Zoho has synced.</p>';return `<div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Month</th><th>Invoiced</th><th>Received</th><th>Expenses</th><th>Profit</th></tr></thead><tbody>${rows.map(m=>`<tr><td>${m.month}</td><td style="text-align:right">${gbp(m.invoiced)}</td><td style="text-align:right">${gbp(m.received)}</td><td style="text-align:right">${gbp(m.expenses)}</td><td style="text-align:right">${gbp((m.received||0)-(m.expenses||0))}</td></tr>`).join("")}</tbody></table></div>`;}
-function renderFinCashflow(){$("#fview-cashflow").innerHTML=`<div class="sc-head"><h2>Cash flow</h2><span class="note">Money in (payments received) vs out (expenses), by month.</span></div><div class="card">${monTable()}</div>`;}
-function renderFinProfit(){$("#fview-profit").innerHTML=`<div class="sc-head"><h2>Profit</h2><span class="note">Cash basis: received minus expenses that count in profit.</span></div><div class="card">${monTable()}</div>`;}
-function renderFinInvoices(){const inv=F.inv||[];const body=(finEmpty()||!inv.length)?'<p class="note">No invoices synced yet.</p>':`<div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Number</th><th style="text-align:left">Customer</th><th style="text-align:left">Date</th><th style="text-align:left">Due</th><th style="text-align:left">Status</th><th>Total</th><th>Balance</th></tr></thead><tbody>${inv.map(i=>`<tr><td>${esc(i.invoice_number)}</td><td>${esc(i.customer_name)}</td><td class="muted">${fmtDate(i.invoice_date)}</td><td class="muted">${fmtDate(i.due_date)}</td><td>${esc(i.display_status||"")}</td><td style="text-align:right">${gbp(i.total)}</td><td style="text-align:right">${gbp(i.balance)}</td></tr>`).join("")}</tbody></table></div>`;$("#fview-invoices").innerHTML=`<div class="sc-head"><h2>Invoices</h2><span class="note">Mirrored from Zoho; Zoho stays the source of truth.</span></div><div class="card">${body}</div>`;}
-function renderFinExpenses(){const ex=F.exp||[];const body=(finEmpty()||!ex.length)?'<p class="note">No expenses synced yet.</p>':`<div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Category</th><th style="text-align:left">Vendor</th><th style="text-align:left">Description</th><th>Amount</th></tr></thead><tbody>${ex.map(e=>`<tr><td class="muted">${fmtDate(e.expense_date)}</td><td>${esc(e.account_name||"")}</td><td>${esc(e.vendor_name||"")}</td><td>${esc(e.description||"")}</td><td style="text-align:right">${gbp(e.amount)}</td></tr>`).join("")}</tbody></table></div>`;$("#fview-expenses").innerHTML=`<div class="sc-head"><h2>Expenses</h2><span class="note">Mirrored from Zoho.</span></div><div class="card">${body}</div>`;}
-function renderFinTaxpot(){const t=F.tot||{};const p=finProfit();const rate=(t.tax_pot_pct!=null?t.tax_pot_pct:25);const taxpot=p>0?p*rate/100:0;$("#fview-taxpot").innerHTML=`<div class="sc-head"><h2>Tax pot</h2><span class="note">An estimate to set aside, not a filed figure.</span></div><div class="heroes">${fkpi("Estimated tax pot",taxpot,rate+"% of cash profit",true)}${fkpi("Cash profit so far",p)}</div><p class="note" style="margin-top:10px">Estimate only; confirm with your accountant. Rate is set in Finance settings (currently ${rate}%).</p>`;}
-function renderFinDrafts(){const d=F.dr||[];const body=!d.length?'<p class="note">No drafts waiting. When Claude or ChatGPT prepares an expense or invoice it appears here with supplier, amount, category, VAT, due date and a duplicate check, for you to approve, edit or reject before it is submitted to Zoho.</p>':d.map(x=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(x.kind||"draft")} ${x.amount!=null?("· "+gbp(x.amount)):""}</h3><span class="chip">${esc(x.status)}</span></div><p class="note">${esc(x.summary||"")}</p></div>`).join("");$("#fview-drafts").innerHTML=`<div class="sc-head"><h2>Drafts / approvals</h2><span class="note">Assistant-prepared items awaiting your approval before they go to Zoho.</span></div>${d.length?body:`<div class="card">${body}</div>`}`;}
-function renderFinSync(){const s=F.sync||{};const g=F.setg||{};$("#fview-sync").innerHTML=`<div class="sc-head"><h2>Sync / settings</h2></div><div class="card" style="margin-bottom:14px"><h3>Zoho connection</h3><p>Status: <b>${esc(s.status||"unknown")}</b>${s.zoho_org_name?(" · "+esc(s.zoho_org_name)):""}</p><p class="note">Invoices mirrored: ${s.invoice_count||0} · Expenses: ${s.expense_count||0} · Open drafts: ${s.open_drafts||0}${s.last_sync_at?(" · Last sync "+fmtDate(s.last_sync_at)):""}</p>${s.status!=='connected'?'<p class="note">Zoho is not connected yet. Connecting Zoho and running the first sync is the next step to populate real finance figures. Zoho remains the source of truth.</p>':""}${s.last_error?`<p class="banner err">${esc(s.last_error)}</p>`:""}</div><div class="card"><h3>Finance settings</h3><p class="note">Tax pot rate: ${g.tax_pot_pct!=null?g.tax_pot_pct+"%":"–"} · Accounting basis: ${esc(g.accounting_basis||"–")} · Currency: ${esc(g.base_currency||"–")} · VAT registered: ${g.vat_registered?"yes":"no"} · Approval threshold: ${g.approval_threshold_pence!=null?gbp(g.approval_threshold_pence/100):"–"}</p></div>`;}
-function renderBizFin(){const el=$("#biz-fin");if(!el)return;const t=F.tot||{};const p=finProfit();el.innerHTML=`<div class="card-head"><h2>Money (from Finance)</h2><p class="note">Zoho-mirrored figures. <a href="#finance/overview">Open Finance ›</a></p></div><div class="heroes" style="margin:8px 0 0">${fkpi("Revenue received",t.received,null,true)}${fkpi("Outstanding",t.outstanding)}${fkpi("Expenses",t.expenses)}${fkpi("Profit (cash)",p)}</div>${finEmpty()?'<p class="note" style="margin-top:8px">Connect Zoho in Finance → Sync / settings to see live figures.</p>':''}`;}
-async function loadFinance(){FIN_LOADED=true;
- const qs=[["fin_totals",true],["fin_monthly",false],["fin_invoices",false],["fin_expenses",false],["fin_drafts",false],["fin_sync_status",true],["fin_settings",true]];
- const res=await Promise.all(qs.map(([t,single])=>{let q=sb.from(t).select("*");if(t==="fin_invoices")q=q.limit(200);if(t==="fin_expenses")q=q.limit(400);return (single?q.maybeSingle():q).then(r=>r.data).catch(()=>single?null:[]);}));
- F={tot:res[0],mon:res[1]||[],inv:res[2]||[],exp:res[3]||[],dr:res[4]||[],sync:res[5],setg:res[6]};
- renderFinOverview();renderFinCashflow();renderFinInvoices();renderFinExpenses();renderFinProfit();renderFinTaxpot();renderFinDrafts();renderFinSync();renderBizFin();}
+/* ---- FINANCE (calls the finance edge function; Zoho is the source of truth) ---- */
+const FIN_FN="https://mfoupurgeasrlxfxdymr.supabase.co/functions/v1/finance";
+const FIN_WRITE=new Set(["save_forecast_item","record_tax_reserve","approve_draft","reject_draft","submit_approved_draft","sync_now","resolve_review_item"]);
+const gbp=p=>{if(p==null||p===""||isNaN(Number(p)))return '<span class="nd">\u2013</span>';const n=Number(p),a=Math.abs(n);return (n<0?'-\u00a3':'\u00a3')+Math.floor(a/100).toLocaleString('en-GB')+'.'+String(a%100).padStart(2,'0');};
+const gbpT=p=>gbp(p).replace(/<[^>]+>/g,'');
+const ukd=d=>d?String(d).slice(0,10).split("-").reverse().join("/"):'<span class="nd">\u2013</span>';
+const penceNum=s=>{const m=String(s==null?'':s).replace(/[^0-9.\-]/g,'');return m&&!isNaN(parseFloat(m))?Math.round(parseFloat(m)*100):0;};
+async function fapi(action,input={}){const{data:{session}}=await sb.auth.getSession();if(!session)throw new Error("Please sign in again.");const body=FIN_WRITE.has(action)?{...input,idempotency_key:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()))}:input;const res=await fetch(FIN_FN+"/api/"+action,{method:"POST",headers:{Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await res.json().catch(()=>({ok:false,error:{message:"Finance server returned "+res.status+"."}}));if(!j.ok)throw new Error((j.error&&j.error.message)||"Something went wrong.");return j.data;}
+function finPeriod(){const el=$("#fin-period");return {period:el?el.value:"this_tax_year"};}
+const FCH={};
+function finChart(id,cfg){if(typeof Chart==="undefined")return;const el=document.getElementById(id);if(!el)return;if(FCH[id]){FCH[id].destroy();}Chart.defaults.color="#8a8678";Chart.defaults.font.family="Inter,system-ui,sans-serif";FCH[id]=new Chart(el,cfg);}
+const FGRID="rgba(33,33,32,0.08)";const poundsTick=v=>"\u00a3"+Number(v).toLocaleString("en-GB");
+const tipMoney={callbacks:{label:c=>c.dataset.label+": "+gbpT(Math.round(c.raw*100))}};
+function finStatusTag(s){const m={paid:"g",overdue:"r",part_paid:"a",unpaid:"n",void:"n",draft:"n",written_off:"n",removed_in_zoho:"r"};const t={paid:"Paid",overdue:"Overdue",part_paid:"Part paid",unpaid:"Unpaid",void:"Void",draft:"Draft in Zoho",written_off:"Written off",removed_in_zoho:"Removed in Zoho"};return `<span class="rag ${m[s]||'n'}" style="padding:1px 7px">${esc(t[s]||s||"?")}</span>`;}
+function finInvTable(rows){if(!rows||!rows.length)return '<p class="note">None.</p>';return `<div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Invoice</th><th style="text-align:left">Customer</th><th style="text-align:left">Date</th><th style="text-align:left">Due</th><th style="text-align:left">Status</th><th style="text-align:right">Total</th><th style="text-align:right">Still owed</th></tr></thead><tbody>${rows.map(r=>`<tr data-inv="${esc(r.zoho_id)}" style="cursor:pointer"><td>${esc(r.invoice_number)}</td><td>${esc(r.customer)}</td><td class="muted">${esc(r.date)}</td><td class="muted">${esc(r.due_date)}</td><td>${finStatusTag(r.status)}${r.days_overdue?` <span class="note">${esc(r.days_overdue)}d</span>`:""}</td><td style="text-align:right">${esc(r.total)}</td><td style="text-align:right">${esc(r.still_owed)}</td></tr>`).join("")}</tbody></table></div>`;}
+function finBindInv(root){root.querySelectorAll("[data-inv]").forEach(tr=>tr.onclick=()=>finShowInvoice(tr.dataset.inv));}
+async function finShowInvoice(id){try{const d=await fapi("get_record",{entity:"invoice",id});const i=d.invoice;openModal(`<h2>Invoice ${esc(i.invoice_number)}</h2><p class="note">${esc(i.customer)} \u00b7 ${esc(i.date)} \u00b7 due ${esc(i.due_date)} \u00b7 ${finStatusTag(i.status)}</p><div class="heroes" style="margin:8px 0"><div class="hero"><span class="k">Total</span><span class="v" style="font-size:22px">${esc(i.total)}</span></div><div class="hero"><span class="k">Still owed</span><span class="v" style="font-size:22px">${esc(i.still_owed)}</span></div></div>${d.payments&&d.payments.length?('<h3>Payments</h3><table style="width:100%;font-size:13px">'+d.payments.map(p=>`<tr><td>${ukd(p.payment_date)}</td><td>${esc(p.payment_mode||"")}</td><td style="text-align:right">${gbp(p.amount_pence)}</td></tr>`).join("")+'</table>'):'<p class="note">No payments recorded.</p>'}<div style="margin-top:12px;text-align:right"><button class="btn" onclick="closeModal()">Close</button></div>`);}catch(e){toast(e.message);}}
+function finBanner(sync){const connected=sync&&sync.zoho&&sync.zoho.status==="connected";const last=sync&&sync.runs&&sync.runs[0];return `<div class="banner">Figures are mirrored from Zoho, the source of truth. ${connected?(last?("Last sync "+ukd(last.started_at)+"."):"Connected."):"Live auto-sync is not connected yet, so figures refresh when a sync is run."} Estimates and forecasts are labelled; not tax advice.</div>`;}
+
+const FINR={};
+FINR.overview=async(v)=>{
+ const p=finPeriod();
+ const [s,prof,owed,fc,sync]=await Promise.all([fapi("finance_summary",p),fapi("profit_report",{...p,group_by:"month"}),fapi("money_owed"),fapi("cashflow_forecast",{days:90}),fapi("sync_status").catch(()=>null)]);
+ const f=s.figures,tp=f.tax_pot||{},cash=s.cash_position||{};
+ const warn=(f.warnings||[]).map(w=>typeof w==="string"?w:(w.message||""));
+ v.innerHTML=`${finBanner(sync)}<div class="sc-head"><h2>Overview \u2013 ${esc(s.period.label)}</h2><span class="note">${ukd(s.period.from)} to ${ukd(s.period.to)}, ${esc(f.basis)} basis.</span></div>
+ ${warn.length?`<div class="banner">${warn.map(esc).join("<br>")}</div>`:""}
+ <div class="heroes">
+  <div class="hero"><span class="k">Invoiced</span><span class="v">${gbp(f.invoiced_pence)}</span><span class="note">dated in this period</span></div>
+  <div class="hero accent"><span class="k">Received</span><span class="v">${gbp(f.received_pence)}</span><span class="note">cash in</span></div>
+  <div class="hero"><span class="k">Costs</span><span class="v">${gbp(f.expenses_pence)}</span><span class="note">business costs</span></div>
+  <div class="hero"><span class="k">Profit</span><span class="v">${gbp(f.profit_pence)}</span><span class="note">${f.margin==null?"":"margin "+(Number(f.margin)*100).toFixed(1)+"%"}</span></div>
+  <div class="hero"><span class="k">Owed to you</span><span class="v">${gbp(f.owed_pence)}</span><span class="note">${esc(owed.count)} unpaid</span></div>
+  <div class="hero"><span class="k">Overdue</span><span class="v">${gbp(f.overdue_pence)}</span><span class="note">${esc(f.overdue_count||0)} invoice(s)</span></div>
+  <div class="hero"><span class="k">Tax pot (est, ${esc(tp.pct)}%)</span><span class="v">${gbp(tp.estimated_pence)}</span><span class="note">set aside ${gbpT(tp.set_aside_pence)}</span></div>
+  <div class="hero"><span class="k">Cash (est)</span><span class="v">${cash.status==="missing"?'<span class="nd">\u2013</span>':gbp(cash.estimated_balance_pence)}</span><span class="note">${cash.status==="missing"?"add opening balance in the fork settings":"since "+ukd(cash.opening_balance_date)}</span></div>
+ </div>
+ <div class="cgrid" style="margin-top:14px">
+  <div class="chartcard"><h3>Money in and costs by month</h3><p class="note">Received is cash in; costs exclude transfers, drawings and personal items.</p><div style="height:260px"><canvas id="fc-monthly"></canvas></div></div>
+  <div class="chartcard"><h3>Next 30, 60 and 90 days</h3><p class="note">Confirmed = real Zoho records. Expected = real but timing uncertain. Forecast = your assumptions.</p><div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Window</th><th style="text-align:left">Certainty</th><th style="text-align:right">Money in</th><th style="text-align:right">Money out</th></tr></thead><tbody>${fc.windows.map(w=>["confirmed","expected","forecast"].map((c,i)=>`<tr><td>${i===0?(w.days+" days"):""}</td><td>${c}</td><td style="text-align:right">${esc(w[c].money_in)}</td><td style="text-align:right">${esc(w[c].money_out)}</td></tr>`).join("")).join("")}</tbody></table></div><p class="note">${esc(fc.note||"")}</p></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="card-head"><h3>Who owes you</h3></div>${finInvTable(owed.invoices)}</div>`;
+ finChart("fc-monthly",{type:"bar",data:{labels:prof.rows.map(r=>r.period),datasets:[{label:"Received",data:prof.rows.map(r=>r.received_pence/100),backgroundColor:"#b2cf8d",borderRadius:4,maxBarThickness:26},{label:"Costs",data:prof.rows.map(r=>r.expenses_pence/100),backgroundColor:"#5b8fd6",borderRadius:4,maxBarThickness:26}]},options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"top",align:"start",labels:{boxWidth:12,boxHeight:12}},tooltip:tipMoney},scales:{x:{grid:{display:false}},y:{grid:{color:FGRID},ticks:{callback:poundsTick}}}}});
+ finBindInv(v);
+};
+FINR.invoices=async(v)=>{
+ const p=finPeriod();
+ const [list,cust]=await Promise.all([fapi("search_records",{entity:"invoices",limit:500}),fapi("customer_profitability",p).catch(()=>({rows:[],note:""}))]);
+ v.innerHTML=`<div class="sc-head"><h2>Invoices</h2><span class="note">Mirrored from Zoho. Click a row for payments.</span></div>
+ <div style="margin:6px 0"><input id="inv-filter" class="tgt-in" style="width:240px" placeholder="Filter invoice, customer or status"></div>
+ <div class="card" id="inv-table">${finInvTable(list.rows)}</div>
+ <div class="card" style="margin-top:14px"><div class="card-head"><h3>Client profitability</h3><p class="note">${esc(cust.note||"")}</p></div><div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Client</th><th style="text-align:right">Invoiced</th><th style="text-align:right">Received</th><th style="text-align:right">Linked costs</th></tr></thead><tbody>${(cust.rows||[]).map(r=>`<tr><td>${esc(r.customer)}</td><td style="text-align:right">${esc(r.invoiced)}</td><td style="text-align:right">${esc(r.received)}</td><td style="text-align:right">${esc(r.linked_costs)}</td></tr>`).join("")||'<tr><td class="note" colspan="4">No invoices in this period.</td></tr>'}</tbody></table></div></div>`;
+ finBindInv(v);
+ const fl=$("#inv-filter");if(fl)fl.oninput=e=>{const q=e.target.value.toLowerCase();v.querySelectorAll("#inv-table tr[data-inv]").forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none";});};
+};
+FINR.expenses=async(v)=>{
+ const p=finPeriod();
+ const [cats,list]=await Promise.all([fapi("expenses_by_category",p),fapi("search_records",{entity:"expenses",limit:500})]);
+ const byCat=new Map();for(const r of (cats.rows||[])){const k=r.category;const c=byCat.get(k)||{category:k,treatment:r.treatment,counts:r.counts_in_profit,total:0};c.total+=Number(r.total);byCat.set(k,c);}
+ const catRows=[...byCat.values()].sort((a,b)=>b.total-a.total);const counted=catRows.filter(c=>c.counts!==false);
+ v.innerHTML=`<div class="sc-head"><h2>Expenses</h2><span class="note">Business costs only; transfers, drawings and personal items are listed but not charted.</span></div>
+ <div class="cgrid">
+  <div class="chartcard"><h3>Costs by category</h3><div style="height:300px"><canvas id="fc-cats"></canvas></div></div>
+  <div class="chartcard"><h3>Totals</h3><div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Category</th><th style="text-align:left">Treatment</th><th style="text-align:right">Total</th></tr></thead><tbody>${catRows.map(c=>`<tr><td>${esc(c.category)}</td><td class="muted">${esc(c.treatment||"")}${c.counts===false?' <span class="rag n" style="padding:0 6px">not in profit</span>':""}</td><td style="text-align:right">${gbp(c.total)}</td></tr>`).join("")||'<tr><td class="note" colspan="3">No costs in this period.</td></tr>'}</tbody></table></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h3>All expenses</h3><input id="exp-filter" class="tgt-in" style="width:200px" placeholder="Filter"></div>
+  <div class="sc-wrap"><table id="exp-table" style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Supplier</th><th style="text-align:left">Category</th><th style="text-align:left">Description</th><th style="text-align:right">Amount</th></tr></thead><tbody>${(list.rows||[]).map(r=>`<tr><td class="muted">${ukd(r.expense_date)}</td><td>${esc(r.vendor_name||"")}</td><td>${esc(r.account_name||"")}</td><td>${esc(r.description||"")}</td><td style="text-align:right">${gbp(r.amount_pence)}</td></tr>`).join("")||'<tr><td class="note" colspan="5">No expenses in this period.</td></tr>'}</tbody></table></div></div>`;
+ finChart("fc-cats",{type:"bar",data:{labels:counted.map(c=>c.category),datasets:[{label:"Costs",data:counted.map(c=>c.total/100),backgroundColor:"#5b8fd6",borderRadius:4,maxBarThickness:22}]},options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:tipMoney},scales:{x:{grid:{color:FGRID},ticks:{callback:poundsTick}},y:{grid:{display:false}}}}});
+ const ef=$("#exp-filter");if(ef)ef.oninput=e=>{const q=e.target.value.toLowerCase();v.querySelectorAll("#exp-table tbody tr").forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?"":"none";});};
+};
+FINR.forecast=async(v)=>{
+ const fc=await fapi("cashflow_forecast",{days:90});
+ v.innerHTML=`<div class="sc-head"><h2>Forecast \u2013 next 90 days</h2><span class="note">${esc(fc.note||"Money still to come in from unpaid invoices, recurring items and your own assumptions.")}</span></div>
+ <div class="cgrid">
+  <div class="chartcard"><h3>Money in and out, 30 / 60 / 90 days</h3><div style="height:260px"><canvas id="fc-fore"></canvas></div></div>
+  <div class="chartcard"><h3>Totals by window</h3><div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Window</th><th style="text-align:left">Certainty</th><th style="text-align:right">Money in</th><th style="text-align:right">Money out</th></tr></thead><tbody>${fc.windows.map(w=>["confirmed","expected","forecast"].map((c,i)=>`<tr><td>${i===0?(w.days+" days"):""}</td><td>${c}</td><td style="text-align:right">${esc(w[c].money_in)}</td><td style="text-align:right">${esc(w[c].money_out)}</td></tr>`).join("")).join("")}</tbody></table></div></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="card-head"><h3>Items in the next 90 days</h3><p class="note">Outstanding invoices (money still to be received), recurring items and your forecast assumptions.</p></div>
+  <div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Direction</th><th style="text-align:left">Certainty</th><th style="text-align:left">Description</th><th style="text-align:right">Amount</th></tr></thead><tbody>${(fc.items||[]).map(i=>`<tr><td>${esc(i.date)}</td><td>${esc(i.direction)}</td><td><span class="rag ${i.certainty==='confirmed'?'g':(i.certainty==='expected'?'a':'n')}" style="padding:1px 7px">${esc(i.certainty)}</span></td><td>${esc(i.description||"")}</td><td style="text-align:right">${esc(i.amount)}</td></tr>`).join("")||'<tr><td class="note" colspan="5">Nothing in the next 90 days yet.</td></tr>'}</tbody></table></div></div>
+ <div class="card" style="margin-top:14px"><div class="card-head"><h3>Add expected income or cost</h3><p class="note">Shown as "expected" or "forecast", never as actuals. Use this for a likely new client or a one-off cost not yet in Zoho.</p></div>
+  <form id="fc-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end">
+   <label>Name<input class="tgt-in" name="name" required placeholder="New client"></label>
+   <label>Kind<select class="tgt-in" name="kind"><option value="income">Income</option><option value="cost">Cost</option></select></label>
+   <label>Amount (\u00a3)<input class="tgt-in" name="amount" inputmode="decimal" required placeholder="1000"></label>
+   <label>Frequency<select class="tgt-in" name="frequency"><option value="once">Once</option><option value="monthly">Monthly</option><option value="quarterly">Quarterly</option><option value="annually">Annually</option></select></label>
+   <label>Date expected<input class="tgt-in" type="date" name="start_date" required></label>
+   <label>Certainty<select class="tgt-in" name="certainty"><option value="expected">Expected</option><option value="forecast">Forecast</option></select></label>
+   <button class="btn primary" type="submit">Add</button>
+  </form></div>`;
+ finChart("fc-fore",{type:"bar",data:{labels:fc.windows.map(w=>w.days+"d"),datasets:[{label:"Money in (confirmed)",data:fc.windows.map(w=>penceNum(w.confirmed.money_in)/100),backgroundColor:"#b2cf8d",maxBarThickness:30},{label:"Money in (expected)",data:fc.windows.map(w=>penceNum(w.expected.money_in)/100),backgroundColor:"#d7c6c5",maxBarThickness:30},{label:"Money out",data:fc.windows.map(w=>(penceNum(w.confirmed.money_out)+penceNum(w.expected.money_out)+penceNum(w.forecast.money_out))/100),backgroundColor:"#5b8fd6",maxBarThickness:30}]},options:{maintainAspectRatio:false,plugins:{legend:{position:"top",align:"start",labels:{boxWidth:12,boxHeight:12}},tooltip:tipMoney},scales:{x:{grid:{display:false}},y:{grid:{color:FGRID},ticks:{callback:poundsTick}}}}});
+ const form=$("#fc-form");if(form)form.onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(form));try{await fapi("save_forecast_item",{name:f.name,kind:f.kind,amount:f.amount,frequency:f.frequency,start_date:f.start_date,certainty:f.certainty,user_confirmation:"Confirmed in the finance dashboard"});toast("Added to forecast");finRender("forecast");}catch(err){toast(err.message);}};
+};
+FINR.tax=async(v)=>{
+ const t=await fapi("tax_pot",finPeriod());
+ v.innerHTML=`<div class="sc-head"><h2>Tax pot \u2013 ${esc((t.period&&t.period.label)||"")}</h2><span class="note">${esc(t.label||"Estimate only, not tax advice.")}</span></div>
+ <div class="heroes">
+  <div class="hero"><span class="k">Profit so far</span><span class="v">${gbp(t.profit_so_far.pence)}</span></div>
+  <div class="hero accent"><span class="k">Estimated tax at ${esc(t.tax_pot_pct)}%</span><span class="v">${gbp(t.estimated_tax.pence)}</span><span class="note">estimate only</span></div>
+  <div class="hero"><span class="k">Set aside</span><span class="v">${gbp(t.set_aside.pence)}</span></div>
+  <div class="hero"><span class="k">Still to set aside</span><span class="v">${gbp(t.still_to_set_aside.pence)}</span></div>
+ </div>
+ <div class="card" style="margin-top:14px"><div class="card-head"><h3>Tax pot records</h3><p class="note">Records only. Nothing here moves money or contacts HMRC.</p></div>
+  <div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Type</th><th style="text-align:left">Notes</th><th style="text-align:right">Amount</th></tr></thead><tbody>${(t.entries||[]).map(e=>`<tr><td>${esc(e.date)}</td><td>${esc((e.kind||"").replace(/_/g," "))}</td><td>${esc(e.notes||"")}</td><td style="text-align:right">${esc(e.amount)}</td></tr>`).join("")||'<tr><td class="note" colspan="4">None yet.</td></tr>'}</tbody></table></div>
+  <form id="tax-form" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;align-items:end;margin-top:10px"><label>Type<select class="tgt-in" name="kind"><option value="set_aside">Set aside</option><option value="paid_to_hmrc">Paid to HMRC</option><option value="released">Released</option></select></label><label>Date<input class="tgt-in" type="date" name="date" required></label><label>Amount (\u00a3)<input class="tgt-in" name="amount" inputmode="decimal" required></label><label>Notes<input class="tgt-in" name="notes"></label><button class="btn primary" type="submit">Record</button></form></div>`;
+ const tf=$("#tax-form");if(tf)tf.onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(tf));try{await fapi("record_tax_reserve",f);toast("Recorded");finRender("tax");}catch(err){toast(err.message);}};
+};
+FINR.drafts=async(v)=>{
+ const status=v.dataset.status||"open";
+ const d=await fapi("list_drafts",{status});
+ v.innerHTML=`<div class="sc-head"><h2>Drafts / approvals</h2><span class="note">Assistant-prepared items wait for your approval before anything goes to Zoho.</span></div>
+ <div style="margin:6px 0">Show <select id="draft-status" class="tgt-in" style="width:auto">${["open","pending","approved","submitted","rejected","failed"].map(s=>`<option ${s===status?"selected":""}>${s}</option>`).join("")}</select></div>
+ ${(d.drafts||[]).map(x=>`<div class="card" style="margin-bottom:10px" data-id="${esc(x.draft_id)}"><div style="display:flex;justify-content:space-between;gap:10px"><b>${esc(x.summary)}</b><span><span class="rag n" style="padding:1px 7px">${esc(x.kind)}</span> <span class="rag ${x.status==='failed'?'r':(x.status==='submitted'?'g':'n')}" style="padding:1px 7px">${esc(x.status)}</span></span></div><div class="note">${esc(x.created_by||"")}${x.amount?" \u00b7 "+esc(x.amount):""}</div>${x.error?`<div class="banner err">${esc(x.error)}</div>`:""}${["pending","failed"].includes(x.status)?`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">${x.needs_extra_confirmation?`<input class="tgt-in" name="confirm_amount" placeholder="type amount to confirm">`:""}<button class="btn primary" data-act="approve">Approve</button><button class="btn" data-act="reject">Reject</button></div>`:""}${x.status==="approved"?`<div style="display:flex;gap:8px;margin-top:8px"><button class="btn primary" data-act="submit">Send to Zoho</button><button class="btn" data-act="reject">Reject</button></div>`:""}</div>`).join("")||`<p class="note">No ${esc(status)} drafts.</p>`}`;
+ const ds=$("#draft-status");if(ds)ds.onchange=e=>{v.dataset.status=e.target.value;finRender("drafts");};
+ v.querySelectorAll("[data-act]").forEach(b=>b.onclick=async()=>{const box=b.closest("[data-id]"),id=box.dataset.id,act=b.dataset.act;try{if(act==="approve"){const ca=box.querySelector("[name=confirm_amount]");await fapi("approve_draft",{draft_id:id,user_confirmation:"Approved in the finance dashboard",...(ca&&ca.value?{confirm_amount:ca.value}:{})});toast("Approved");}else if(act==="reject"){await fapi("reject_draft",{draft_id:id});toast("Rejected");}else if(act==="submit"){await fapi("submit_approved_draft",{draft_id:id});toast("Sent to Zoho");}finRender("drafts");}catch(e){toast(e.message);}});
+};
+FINR.sync=async(v)=>{
+ const s=await fapi("sync_status");const z=s.zoho;
+ v.innerHTML=`<div class="sc-head"><h2>Sync &amp; settings</h2><button class="btn small" id="sync-now">Sync now</button></div>
+ <div class="card" style="margin-bottom:14px"><h3>Zoho connection</h3><p>Status: <b>${esc(z?z.status:"not connected")}</b> \u00b7 Write access: ${z&&z.write_enabled?"on":"off (read-only)"}</p>${z&&z.last_error?`<div class="banner err">${esc(z.last_error)}</div>`:""}<p class="note">Automatic sync runs every 6 hours once Zoho is connected (OAuth). Figures here come from the last sync.</p></div>
+ <div class="card"><h3>To review (${(s.open_review_items||[]).length})</h3>${(s.open_review_items||[]).map(i=>`<div class="note" style="margin:4px 0">${esc(i.severity)}: ${esc(i.message)}</div>`).join("")||'<p class="note">Nothing to review.</p>'}</div>
+ <div class="card" style="margin-top:14px"><h3>Recent syncs</h3><div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Started</th><th style="text-align:left">Trigger</th><th style="text-align:left">Status</th><th style="text-align:left">Result</th></tr></thead><tbody>${(s.runs||[]).map(r=>`<tr><td>${ukd(r.started_at)}</td><td>${esc(r.trigger||"")}</td><td>${esc(r.status)}</td><td>${esc(r.message||"")}</td></tr>`).join("")||'<tr><td class="note" colspan="4">No syncs yet.</td></tr>'}</tbody></table></div></div>`;
+ const sn=$("#sync-now");if(sn)sn.onclick=async()=>{sn.disabled=true;sn.textContent="Syncing\u2026";try{await fapi("sync_now",{});toast("Sync started");finRender("sync");}catch(e){toast(e.message);}finally{sn.disabled=false;sn.textContent="Sync now";}};
+};
+async function finRender(n){const sec=$("#fview-"+n);if(!sec||!FINR[n])return;sec.innerHTML='<p class="note">Loading\u2026</p>';try{await FINR[n](sec);}catch(e){sec.innerHTML=`<div class="banner err">Couldn't load this: ${esc(e.message)}</div>`;}}
+async function renderBizFin(){const el=$("#biz-fin");if(!el)return;try{const s=await fapi("finance_summary",{period:"this_tax_year"});const f=s.figures;el.innerHTML=`<div class="card-head"><h2>Money (from Finance)</h2><p class="note">${esc(s.period.label)} \u00b7 mirrored from Zoho. <a href="#finance/overview">Open Finance \u203a</a></p></div><div class="heroes" style="margin:8px 0 0"><div class="hero accent"><span class="k">Received</span><span class="v">${gbp(f.received_pence)}</span></div><div class="hero"><span class="k">Owed to you</span><span class="v">${gbp(f.owed_pence)}</span></div><div class="hero"><span class="k">Costs</span><span class="v">${gbp(f.expenses_pence)}</span></div><div class="hero"><span class="k">Profit</span><span class="v">${gbp(f.profit_pence)}</span></div></div>`;}catch(e){el.innerHTML=`<div class="card-head"><h2>Money (from Finance)</h2></div><p class="note">Finance figures aren't loading right now. <a href="#finance/overview">Open Finance \u203a</a></p>`;}}
 
 boot();
 </script>
