@@ -115,6 +115,66 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
 .toast.show{opacity:1}
 .hidden{display:none!important}
 @media(max-width:600px){.drawer-grid{grid-template-columns:1fr}.brand-sub{font-size:18px}}
+/* ===== Scorecard squares (big, editable) ===== */
+.scT{border-collapse:separate;border-spacing:0;font-size:12px;width:auto}
+.scT th,.scT td{border:1px solid var(--line)}
+.scT thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);color:var(--ink-2);font-weight:600;padding:8px 6px;white-space:nowrap}
+.scT thead th small{display:block;font-weight:400;font-size:10px;opacity:.8}
+.scT th.metric,.scT td.metric{position:sticky;left:0;z-index:1;background:var(--surface);text-align:left;min-width:128px;max-width:150px;font-weight:600;padding:8px 10px}
+.scT thead th.metric{z-index:3}
+.sccell{width:92px;min-width:92px;height:76px;padding:4px;text-align:center;vertical-align:middle;position:relative}
+.sccell .act{width:72px;height:36px;font-size:19px;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--page);color:var(--ink);padding:0}
+.sccell .act:focus{outline:2px solid var(--green);border-color:var(--green)}
+.sccell .act.ov{box-shadow:inset 0 0 0 2px rgba(178,207,141,.55)}
+.sccell .tg{font-size:11px;color:var(--ink-2);margin-top:4px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:3px}
+.sccell .tgi{width:40px;padding:1px 2px;text-align:center;font-size:11px;background:transparent;border:0;border-bottom:1px dashed var(--line);border-radius:0;color:var(--ink-2)}
+.sccell .ic{position:absolute;top:3px;right:6px;font-size:13px;font-weight:800;line-height:1}
+.sccell.hit{background:rgba(178,207,141,0.26)} .sccell.hit .ic{color:var(--green)}
+.sccell.miss{background:rgba(240,166,160,0.26)} .sccell.miss .ic{color:var(--bad)}
+.sccell.near{background:rgba(233,196,106,0.22)} .sccell.near .ic{color:#e6c34e}
+.sccell.nodata{background:repeating-linear-gradient(45deg,rgba(255,255,255,0.025),rgba(255,255,255,0.025) 6px,transparent 6px,transparent 12px)} .sccell.nodata .ic{color:var(--ink-2)}
+.sccell.future{opacity:.5} .sccell.future .ic{color:var(--ink-2)}
+.sccell .sv{position:absolute;bottom:2px;left:0;right:0;font-size:9px;color:var(--ink-2);opacity:0;transition:opacity .2s}
+.sccell.saving .sv{opacity:1} .sccell.saved .sv{opacity:1;color:var(--green)}
+.hitpct{display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
+.hitpct .hp{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.hitpct .hp .n{font-size:24px;font-weight:700;letter-spacing:-.03em}
+.hitpct .hp .k{font-size:11px;color:var(--ink-2)}
+/* ===== RAG + attention board ===== */
+.rag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.rag.g{background:rgba(178,207,141,.18);color:var(--green);border-color:rgba(178,207,141,.4)}
+.rag.a{background:rgba(233,196,106,.16);color:#e6c34e;border-color:rgba(233,196,106,.4)}
+.rag.r{background:rgba(240,166,160,.16);color:var(--bad);border-color:rgba(240,166,160,.4)}
+.rag.n{background:var(--surface-2);color:var(--ink-2)}
+.attn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,228px),1fr));gap:12px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;flex-direction:column;gap:5px;border-left:4px solid var(--line)}
+.mcard.g{border-left-color:var(--green)} .mcard.a{border-left-color:#e6c34e} .mcard.r{border-left-color:var(--bad)} .mcard.n{border-left-color:var(--ink-2)}
+.mcard .mk{font-size:12px;color:var(--ink-2);font-weight:600}
+.mcard .mv{font-size:25px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.mcard .msub{font-size:11px;color:var(--ink-2)}
+.mcard .mwhy{font-size:12px;line-height:1.45}
+.spark{width:100%;height:32px;display:block;margin:2px 0}
+.delta{font-size:12px;font-weight:700}
+.delta.up{color:var(--green)} .delta.down{color:var(--bad)} .delta.flat{color:var(--ink-2)}
+.lbl{font-size:9.5px;letter-spacing:.03em;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--surface-2);color:var(--ink-2);text-transform:none}
+.lbl.fact{color:var(--green)} .lbl.corr{color:#e6c34e} .lbl.hyp{color:var(--pink)} .lbl.attr{color:var(--blue)}
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:2px 0 12px;font-size:11px;color:var(--ink-2)}
+.chain b{color:var(--ink)} .chain .ar{opacity:.5}
+/* ===== charts ===== */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.chartcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.chartcard h3{margin-bottom:2px}
+.ctop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.cbig{font-size:22px;font-weight:700;letter-spacing:-.03em}
+/* ===== next scorecard ===== */
+.nx-row{display:grid;grid-template-columns:1.5fr 86px 1.1fr;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}
+.nx-row .why{font-size:12px;color:var(--ink-2);margin-top:2px}
+.nx-row .tgt-in{width:78px;text-align:center;font-size:16px;font-weight:700}
+.nx-row .fc{font-size:12px;color:var(--ink-2)}
+.nx-head{display:grid;grid-template-columns:1.5fr 86px 1.1fr;gap:10px;font-size:11px;color:var(--ink-2);font-weight:600;padding:0 2px 6px}
+@media(max-width:640px){.nx-row,.nx-head{grid-template-columns:1fr 70px}.nx-row .fc{grid-column:1/3}.nx-head span:last-child{display:none}}
+.asm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.asm label{font-size:11px}
 </style>
 </head>
 <body>
@@ -146,10 +206,10 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
       <button class="tab" role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
       <button class="tab" role="tab" data-tab="pipeline" aria-selected="false">Pipeline</button>
       <button class="tab" role="tab" data-tab="scorecard" aria-selected="false">Scorecard</button>
+      <button class="tab" role="tab" data-tab="next" aria-selected="false">Next scorecard</button>
       <button class="tab" role="tab" data-tab="timeline" aria-selected="false">Timeline</button>
       <button class="tab" role="tab" data-tab="content" aria-selected="false">Content</button>
-      <button class="tab" role="tab" data-tab="website" aria-selected="false">Website</button>
-      <button class="tab" role="tab" data-tab="ai" aria-selected="false">AI visibility</button>
+      <button class="tab" role="tab" data-tab="website" aria-selected="false">Website &amp; AI</button>
       <button class="tab" role="tab" data-tab="opportunities" aria-selected="false">Opportunities</button>
       <button class="tab" role="tab" data-tab="data" aria-selected="false">Data sources</button>
       <button class="tab" role="tab" data-tab="review" aria-selected="false">Period review</button>
@@ -171,16 +231,23 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
     <section id="view-dashboard"></section>
     <section id="view-pipeline" class="hidden"></section>
     <section id="view-scorecard" class="hidden"></section>
+    <section id="view-next" class="hidden"></section>
     <section id="view-timeline" class="hidden"></section>
     <section id="view-content" class="hidden"></section>
     <section id="view-website" class="hidden"></section>
-    <section id="view-ai" class="hidden"></section>
     <section id="view-opportunities" class="hidden"></section>
     <section id="view-data" class="hidden"></section>
     <section id="view-review" class="hidden"></section>
     </div>
     <div id="finance-root" class="hidden">
-      <iframe id="fin-frame" title="Astrik Studio Finance" style="width:100%;height:calc(100vh - 140px);border:1px solid var(--line);border-radius:14px;background:var(--surface)"></iframe>
+      <section id="fview-overview"></section>
+      <section id="fview-cashflow" class="hidden"></section>
+      <section id="fview-invoices" class="hidden"></section>
+      <section id="fview-expenses" class="hidden"></section>
+      <section id="fview-profit" class="hidden"></section>
+      <section id="fview-taxpot" class="hidden"></section>
+      <section id="fview-drafts" class="hidden"></section>
+      <section id="fview-sync" class="hidden"></section>
     </div>
   </main>
 </div>
@@ -197,7 +264,7 @@ const sb=supabase.createClient(SB_URL,SB_KEY);
 const MAIN=["Outreach list","Connected","Conversation Started","Lead","Prospect","Discovery Call","Proposal","Won"];
 const SIDE=["On hold","Lost"];
 const ALL=[...MAIN,...SIDE];
-const TABS=["dashboard","pipeline","scorecard","timeline","content","website","ai","opportunities","data","review"];
+const TABS=["dashboard","pipeline","scorecard","next","timeline","content","website","opportunities","data","review"];
 const METRICS=[["leads","New leads"],["prospects","Prospects"],["conversations","Conversations"],["discovery_calls","Discovery calls"],["proposals_sent","Proposals"],["wins","Wins"],["outreach","Outreach"],["networking","Networking"],["coffee_chats","Coffee chats"],["follow_ups","Follow ups"],["enquiries","Enquiries"],["instagram","Instagram"],["linkedin","LinkedIn"],["tiktok","TikTok"]];
 const LOG_KINDS=["note","call","coffee","email","dm","meeting","discovery call","proposal sent","follow-up"];
 let CONTACTS=[],WEEKS=[],curPeriod=1,V={},WMAP={},selWeek=null;
@@ -219,8 +286,8 @@ sb.auth.onAuthStateChange((_e,s)=>{if(s&&$("#app").classList.contains("hidden"))
 const FTABS=["overview","cashflow","invoices","expenses","profit","taxpot","drafts","sync"];
 let SCOPE="business",BIZ="dashboard",FIN="overview",FIN_LOADED=false;
 function showBiz(n){BIZ=n;document.querySelectorAll("#biz-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===n));TABS.forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==n));}
-function showFin(n){FIN=n;}
-function setScope(s){SCOPE=s;document.querySelectorAll(".toptab").forEach(x=>x.setAttribute("aria-selected",x.dataset.scope===s));$("#business-root").classList.toggle("hidden",s!=="business");$("#finance-root").classList.toggle("hidden",s!=="finance");$("#biz-tabs").classList.toggle("hidden",s!=="business");$("#fin-tabs").classList.add("hidden");if(s==="finance"){const f=$("#fin-frame");if(f&&!f.src)f.src="finance/";if(!FIN_LOADED)loadFinance();}}
+function showFin(n){FIN=n;document.querySelectorAll("#fin-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.ftab===n));FTABS.forEach(v=>$("#fview-"+v).classList.toggle("hidden",v!==n));}
+function setScope(s){SCOPE=s;document.querySelectorAll(".toptab").forEach(x=>x.setAttribute("aria-selected",x.dataset.scope===s));$("#business-root").classList.toggle("hidden",s!=="business");$("#finance-root").classList.toggle("hidden",s!=="finance");$("#biz-tabs").classList.toggle("hidden",s!=="business");$("#fin-tabs").classList.toggle("hidden",s!=="finance");if(s==="finance"&&!FIN_LOADED)loadFinance();}
 function applyHash(){const h=(location.hash||"").replace(/^#/,"");const parts=h.split("/");const sc=parts[0],sub=parts[1];if(sc==="finance"){setScope("finance");showFin(FTABS.includes(sub)?sub:"overview");}else{setScope("business");showBiz(TABS.includes(sub)?sub:"dashboard");}}
 function go(scope,sub){location.hash=scope+"/"+sub;}
 document.querySelectorAll(".toptab").forEach(t=>t.onclick=()=>go(t.dataset.scope,t.dataset.scope==="finance"?FIN:BIZ));
@@ -282,6 +349,7 @@ async function renderDashboard(){const soon=new Date();soon.setDate(soon.getDate
    ${kpiCell("Form enquiries","genuine_form_enquiries","HubSpot")}
    ${kpiCell("New leads","new_leads","pipeline")}
   </div>
+  ${attnBoard()}
   ${dashFunnel()}
   ${dashConversion()}
   ${dashChart()}
@@ -361,28 +429,42 @@ function openModal(html){$("#modal").innerHTML=html;$("#modal-scrim").classList.
 function closeModal(){$("#modal-scrim").classList.remove("open");}
 $("#modal-scrim").onclick=e=>{if(e.target.id==="modal-scrim")closeModal();};
 
+let SC_FLASH=null;
+function scStatus(rv,tg,w,today){const started=w.week_start<=today;if(!started)return{cls:'future',ic:'\u2013',label:'future week'};if(rv==null)return{cls:'nodata',ic:'\u2013',label:'no data'};if(tg==null)return{cls:'',ic:'',label:'no target set'};const ratio=tg>0?rv/tg:(rv>0?2:1);const inProg=(w.week_start<=today&&w.week_end>=today);if(ratio>=1)return{cls:'hit',ic:'\u2713',label:'target hit'};if(inProg)return{cls:'near',ic:'~',label:'week in progress'};if(ratio>=0.8)return{cls:'near',ic:'~',label:'close'};return{cls:'miss',ic:'!',label:'missed'};}
 async function renderScorecard(){const periods=[...new Set(WEEKS.map(w=>w.period_number))].sort((a,b)=>a-b);if(!periods.includes(curPeriod))curPeriod=periods[0]||1;
  const pw=WEEKS.filter(w=>w.period_number===curPeriod).sort((a,b)=>a.week_in_period-b.week_in_period);
- const starts=pw.map(w=>w.week_start);
+ const starts=pw.map(w=>w.week_start);const today=todayISO();
  const{data:rows}=await sb.from("v_scorecard").select("*").in("week_start",starts.length?starts:["1900-01-01"]);
  const map={};(rows||[]).forEach(r=>{map[r.metric+"|"+r.week_start]=r;});
- let head=`<th class="metric">Metric</th>`+pw.map(w=>`<th>W${w.week_number}</th>`).join("");
- let body=METRICS.map(([key,label])=>{let tds=pw.map(w=>{const r=map[key+"|"+w.week_start]||{};const rv=r.resolved_value;const ov=r.is_override?" ov":"";return `<td class="sc-cell ${cellClass(r)}"><input data-m="${key}" data-w="${w.week_start}" data-k="actual" class="${ov}" value="${rv===null||rv===undefined?"":rv}" title="${r.is_override?"manual":(r.is_stage?"auto":"")}"><br><input class="tgt" data-m="${key}" data-w="${w.week_start}" data-k="target" value="${r.target==null?"":r.target}" placeholder="tgt"></td>`;}).join("");return `<tr><td class="metric">${label}</td>${tds}</tr>`;}).join("");
- const sh=hitStats(Object.values(map));
- $("#view-scorecard").innerHTML=`<div class="sc-head"><h2>Scorecard</h2><button class="btn small" id="sc-prev">\u25c0</button><span class="pill">Period ${curPeriod}</span><button class="btn small" id="sc-next">\u25b6</button><span class="pill live">${sh.pct==null?'No data':sh.pct+'% targets hit'}</span><span class="note">Green hit target, red missed, amber close, grey no data. Top number is actual (your edits win). A dash means no data, never zero.</span></div><div class="sc-wrap card"><table class="sc"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+ let head=`<th class="metric">Metric</th>`+pw.map(w=>{const cur=(w.week_start<=today&&w.week_end>=today);return `<th${cur?' style="color:var(--green)"':''}>W${w.week_number}<small>${fmtDate(w.week_start)}${cur?' \u2022 now':''}</small></th>`;}).join("");
+ let body=METRICS.map(([key,label])=>{let tds=pw.map(w=>{const r=map[key+"|"+w.week_start]||{};const rv=(r.resolved_value!=null)?Number(r.resolved_value):null;const tg=(r.target!=null)?Number(r.target):null;const st=scStatus(rv,tg,w,today);const flash=(SC_FLASH===key+"|"+w.week_start)?' saved':'';return `<td class="sccell ${st.cls}${flash}" title="${st.label}"><span class="ic">${st.ic}</span><input class="act${r.is_override?' ov':''}" data-m="${key}" data-w="${w.week_start}" data-k="actual" inputmode="numeric" value="${rv==null?'':rv}"><div class="tg">Target <input class="tgi" data-m="${key}" data-w="${w.week_start}" data-k="target" inputmode="numeric" value="${tg==null?'':tg}" placeholder="\u2014"></div><span class="sv">saved \u2713</span></td>`;}).join("");return `<tr><td class="metric">${label}</td>${tds}</tr>`;}).join("");
+ SC_FLASH=null;
+ const periodRows=Object.values(map).filter(r=>r.week_start<=today);
+ const wk=pw.find(w=>w.week_start<=today&&w.week_end>=today)||pw.filter(w=>w.week_start<=today).slice(-1)[0];
+ const weekRows=wk?Object.values(map).filter(r=>r.week_start===wk.week_start):[];
+ const ph=hitStats(periodRows),whh=hitStats(weekRows);
+ $("#view-scorecard").innerHTML=`<div class="sc-head"><h2>Scorecard</h2><button class="btn small" id="sc-prev">\u25c0</button><span class="pill">Period ${curPeriod}</span><button class="btn small" id="sc-next">\u25b6</button></div>
+ <div class="hitpct"><div class="hp"><div class="n">${whh.pct==null?'<span class="nd">\u2013</span>':whh.pct+'%'}</div><div class="k">Targets hit \u00b7 ${wk?('W'+wk.week_number):'this week'} (${whh.hit} hit \u00b7 ${whh.miss} missed)</div></div><div class="hp"><div class="n">${ph.pct==null?'<span class="nd">\u2013</span>':ph.pct+'%'}</div><div class="k">Targets hit \u00b7 period to date (${ph.hit}/${ph.hit+ph.miss})</div></div></div>
+ <p class="note" style="margin:-4px 0 10px">Tap a number to edit. <b>Big number is this week's actual</b> (your edits always win over auto-fill); target shown underneath. <span class="rag g" style="padding:1px 7px">\u2713 hit</span> <span class="rag a" style="padding:1px 7px">~ close / in progress</span> <span class="rag r" style="padding:1px 7px">! missed</span> <span class="rag n" style="padding:1px 7px">\u2013 no data / future</span>. A dash is never zero.</p>
+ <div class="sc-wrap card"><table class="scT"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
  $("#sc-prev").onclick=()=>{const i=periods.indexOf(curPeriod);if(i>0){curPeriod=periods[i-1];renderScorecard();}};
  $("#sc-next").onclick=()=>{const i=periods.indexOf(curPeriod);if(i<periods.length-1){curPeriod=periods[i+1];renderScorecard();}};
  $("#view-scorecard").querySelectorAll("input").forEach(inp=>inp.addEventListener("change",scEdit));
 }
-async function scEdit(e){const el=e.target;const metric=el.dataset.m,week=el.dataset.w,k=el.dataset.k;const raw=el.value.trim();const val=raw===""?null:Number(raw);if(raw!==""&&isNaN(val)){toast("Numbers only");return;}
- const row={organisation_id:1,metric,week_start:week};
- if(k==="actual"){row.actual=val;row.is_override=(val!==null);row.source="manual";}else{row.target=val;}
- const{error}=await sb.from("scorecard_entries").upsert(row,{onConflict:"metric,week_start"});if(error){toast("Save failed: "+error.message);}else{toast("Saved");renderScorecard();}
+async function scEdit(e){const el=e.target;const td=el.closest('.sccell');const metric=el.dataset.m,week=el.dataset.w,k=el.dataset.k;const raw=el.value.trim();const val=raw===""?null:Number(raw);if(raw!==""&&isNaN(val)){toast("Numbers only");return;}
+ if(td)td.classList.add('saving');
+ const row={organisation_id:1,metric,week_start:week};if(k==="actual"){row.actual=val;row.is_override=(val!==null);row.source="manual";}else{row.target=val;}
+ const{error}=await sb.from("scorecard_entries").upsert(row,{onConflict:"metric,week_start"});
+ if(error){if(td)td.classList.remove('saving');toast("Save failed: "+error.message);return;}
+ SC_FLASH=metric+"|"+week;toast("Saved");
+ const sc=await sb.from("v_scorecard").select("*");V.sc=sc.data||V.sc;
+ renderScorecard();if($("#view-next"))renderNext();renderDashboard();
 }
 
 /* ANALYTICS TABS (read from imported history) */
+const _ok=p=>p.then(r=>r,()=>({data:[]}));
 async function loadAnalytics(){
- const [wm,cp,cm,ww,ps,rs,ai,opp,ds]=await Promise.all([
+ const [wm,cp,cm,ww,ps,rs,ai,opp,ds,dm,enq,wch,aisr,conv]=await Promise.all([
   sb.from("weekly_metrics").select("week_start,metric_key,value,is_no_data"),
   sb.from("content_posts").select("*").order("posted_on",{ascending:false}),
   sb.from("content_metrics").select("*"),
@@ -391,12 +473,17 @@ async function loadAnalytics(){
   sb.from("referrer_stats").select("*").order("sessions",{ascending:false}),
   sb.from("ai_visibility").select("*"),
   sb.from("opportunities").select("*"),
-  sb.from("data_sources").select("*").order("name")]);
+  sb.from("data_sources").select("*").order("name"),
+  _ok(sb.from("daily_metrics").select("metric_date,metric_key,value,is_no_data")),
+  _ok(sb.from("enquiries").select("*")),
+  _ok(sb.from("website_changes").select("*")),
+  _ok(sb.from("ai_search_appearances").select("*").order("week_start",{ascending:false})),
+  _ok(sb.from("v_conversion_cohort").select("*"))]);
  const sc=await sb.from("v_scorecard").select("*");
- V={wm:wm.data||[],cp:cp.data||[],cm:cm.data||[],ww:ww.data||[],ps:ps.data||[],rs:rs.data||[],ai:ai.data||[],opp:opp.data||[],ds:ds.data||[],sc:sc.data||[]};
+ V={wm:wm.data||[],cp:cp.data||[],cm:cm.data||[],ww:ww.data||[],ps:ps.data||[],rs:rs.data||[],ai:ai.data||[],opp:opp.data||[],ds:ds.data||[],sc:sc.data||[],dm:dm.data||[],enq:enq.data||[],wch:wch.data||[],aisr:aisr.data||[],conv:conv.data||[]};
  WMAP={};(V.wm).forEach(r=>{(WMAP[r.week_start]=WMAP[r.week_start]||{})[r.metric_key]=r;});
  const dw=[...new Set(V.wm.filter(r=>!r.is_no_data&&r.value!=null).map(r=>r.week_start))].sort();if(selWeek===null&&dw.length)selWeek=dw[dw.length-1];
- renderTimeline();renderContent("all");renderWebsite();renderAI();renderOpps();renderDataSources();renderReview();renderDashboard();
+ renderTimeline();renderContent("all");renderWebsite();renderOpps();renderDataSources();renderReview();renderNext();renderDashboard();
 }
 function renderTimeline(){
  const weeks=[...new Set(V.wm.map(r=>r.week_start))].sort();
@@ -415,18 +502,63 @@ function renderContent(filter){
  $("#view-content").innerHTML=`<div class="sc-head"><h2>Content</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${btns}</div></div><div class="card sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th></th><th style="text-align:left">Date</th><th style="text-align:left">Platform</th><th style="text-align:left">Topic</th><th>Impr.</th><th>Reach</th><th>Engage</th><th></th></tr></thead><tbody>${rows}</tbody></table><p class="note" style="margin-top:8px">Shares and saves were near zero across the period.</p></div>`;
  $("#view-content").querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>renderContent(b.dataset.f));
 }
+/* ---- chart + metric helpers ---- */
+function wmSeries(key){const weeks=[...new Set((V.wm||[]).map(r=>r.week_start))].sort();return weeks.map(w=>({w,v:wmv(w,key)}));}
+function avgLast(key,n){const s=wmSeries(key).filter(x=>x.v!=null).slice(-n);return s.length?s.reduce((a,b)=>a+b.v,0)/s.length:null;}
+function priorAvg(key,n){const s=wmSeries(key).filter(x=>x.v!=null);return s.length>=2*n?s.slice(-2*n,-n).reduce((a,b)=>a+b.v,0)/n:null;}
+function pctChange(cur,prev){if(cur==null||prev==null||prev===0)return null;return Math.round((cur-prev)/Math.abs(prev)*100);}
+function deltaHTML(cur,prev){const p=pctChange(cur,prev);if(p==null)return '<span class="delta flat">\u2013</span>';const cls=p>0?'up':(p<0?'down':'flat');const ar=p>0?'\u2191':(p<0?'\u2193':'\u2192');return `<span class="delta ${cls}">${ar} ${Math.abs(p)}%</span>`;}
+function sparkline(vals,col){col=col||'#b2cf8d';const pts=vals.filter(v=>v!=null);if(pts.length<2)return '<svg class="spark"></svg>';const W=180,H=32,mx=Math.max(...pts),mn=Math.min(...pts),rng=(mx-mn)||1;let d="",pen=false;vals.forEach((v,i)=>{const x=vals.length<=1?0:i/(vals.length-1)*W;if(v==null){pen=false;return;}const y=H-2-(H-4)*((v-mn)/rng);d+=(pen?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" ";pen=true;});return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="${col}" stroke-width="2"/></svg>`;}
+function barsChart(series,col){const vals=series.map(s=>s.v);const mx=Math.max(1,...vals.filter(v=>v!=null));const n=Math.max(series.length,1),W=Math.max(n*34,120),H=120,bw=Math.min(26,(W/n)-6);
+ let bars=series.map((s,i)=>{const x=i*(W/n)+((W/n)-bw)/2;if(s.v==null)return `<rect x="${x.toFixed(1)}" y="${H-14}" width="${bw}" height="3" fill="var(--line)"/>`;const h=(H-22)*(s.v/mx);return `<rect x="${x.toFixed(1)}" y="${(H-14-h).toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="3" fill="${col||'#b2cf8d'}"><title>${wkLabel(s.w)}: ${Math.round(s.v).toLocaleString('en-GB')}</title></rect>`;}).join("");
+ let labs=series.map((s,i)=>{const x=i*(W/n)+(W/n)/2;return `<text x="${x.toFixed(1)}" y="${H-3}" font-size="8" fill="var(--ink-2)" text-anchor="middle">${wkLabel(s.w).replace('W','')}</text>`;}).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:${W}px;height:120px">${bars}${labs}</svg>`;}
+function trendCard(title,key,col,unit){const s=wmSeries(key);const has=s.some(x=>x.v!=null);const last=[...s].reverse().find(x=>x.v!=null);const cur=avgLast(key,4),prev=priorAvg(key,4);
+ return `<div class="chartcard"><div class="ctop"><div><h3>${title}</h3><span class="note">${has?'weekly':'No data yet'}</span></div><div style="text-align:right"><div class="cbig">${last?Math.round(last.v).toLocaleString('en-GB')+(unit||''):'<span class="nd">\u2013</span>'}</div>${has?deltaHTML(cur,prev)+'<div class="note">4-wk avg vs prior 4</div>':''}</div></div>${has?('<div style="overflow-x:auto">'+barsChart(s,col)+'</div>'):'<p class="note">No data collected for this yet \u2013 it will chart once Muse records it.</p>'}</div>`;}
+function aiVal(key){const r=(V.ai||[]).find(a=>a.metric_key===key);return r?{v:r.value,nd:r.is_no_data}:{v:null,nd:true};}
 function renderWebsite(){
- let wrows=V.ww.map(w=>`<tr><td class="metric">${wkLabel(w.week_start)}</td><td>${NDV(w.sessions)}</td><td>${NDV(w.users)}</td><td>${w.engagement_rate==null?'<span class="nd">\u2013</span>':w.engagement_rate+"%"}</td><td>${NDV(w.avg_engagement_seconds)}</td><td>${NDV(w.views)}</td></tr>`).join("");
- let pages=V.ps.slice(0,12).map(p=>`<tr><td>${esc(p.page_path)}</td><td style="text-align:right">${NDV(p.views)}</td><td style="text-align:right">${NDV(p.sessions)}</td></tr>`).join("");
- let refs=V.rs.slice(0,12).map(p=>`<tr><td>${esc(p.source_medium)}</td><td style="text-align:right">${NDV(p.sessions)}</td></tr>`).join("");
- $("#view-website").innerHTML=`<div class="banner">Enquiry conversions show as no data, not zero: GA4 has no enquiry event configured yet, so this is a measurement gap, not proof of no enquiries.</div>
- <div class="card" style="margin-bottom:14px"><h2>Website by week (GA4)</h2><div class="sc-wrap"><table class="sc" style="margin-top:8px"><thead><tr><th class="metric">Week</th><th>Sessions</th><th>Users</th><th>Engaged %</th><th>Avg s</th><th>Views</th></tr></thead><tbody>${wrows}</tbody></table></div></div>
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div class="card"><h2>Top pages</h2><table style="width:100%;font-size:13px;margin-top:8px"><thead><tr><th style="text-align:left">Page</th><th>Views</th><th>Sessions</th></tr></thead><tbody>${pages}</tbody></table></div><div class="card"><h2>Where visits came from</h2><table style="width:100%;font-size:13px;margin-top:8px"><thead><tr><th style="text-align:left">Source / medium</th><th>Sessions</th></tr></thead><tbody>${refs}</tbody></table></div></div>`;
-}
-function renderAI(){
- const labels={clarity_citations_60d:"Clarity citations (60d)",clarity_ai_referred_sessions_60d:"AI-referred sessions (60d)",clarity_ai_referred_sessions_7d:"AI-referred sessions (7d)",ga4_ai_assistant_sessions_period:"GA4 AI assistant sessions",share_of_authority:"Share of authority",grounding_queries:"Grounding queries"};
- let cards=V.ai.map(a=>`<div class="hero"><span class="k">${esc(labels[a.metric_key]||a.metric_key)}</span><span class="v">${NDV(a.value,a.is_no_data)}</span></div>`).join("");
- $("#view-ai").innerHTML=`<div class="sc-head"><h2>AI visibility</h2><span class="note">How often AI assistants surface Astrik. Null means not measured yet, not zero.</span></div><div class="heroes">${cards}</div>`;
+ const ww=V.ww||[];
+ const ga4=[["GA4 sessions","ga4_sessions","#b2cf8d"],["Active users","ga4_active_users","#5b8fd6"],["Engaged sessions","ga4_engaged_sessions","#7fa653"],["Page views","ga4_views","#e9c46a"]];
+ let ga4cards=ga4.map(([t,k,c])=>trendCard(t,k,c)).join("");
+ const erSeries=ww.map(w=>({w:w.week_start,v:w.engagement_rate==null?null:Number(w.engagement_rate)}));
+ const erHas=erSeries.some(x=>x.v!=null);const erLast=[...erSeries].reverse().find(x=>x.v!=null);
+ const erCard=`<div class="chartcard"><div class="ctop"><div><h3>Engagement rate</h3><span class="note">${erHas?'weekly (GA4)':'No data yet'}</span></div><div class="cbig">${erLast?erLast.v+'%':'<span class="nd">\u2013</span>'}</div></div>${erHas?('<div style="overflow-x:auto">'+barsChart(erSeries,'#d7c6c5')+'</div>'):'<p class="note">No data yet.</p>'}</div>`;
+ const pageAgg={};(V.ps||[]).forEach(p=>{pageAgg[p.page_path]=(pageAgg[p.page_path]||0)+(Number(p.views)||0);});
+ const topPages=Object.entries(pageAgg).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ let pagesRows=topPages.map(([pth,v])=>`<tr><td>${esc(pth)}</td><td style="text-align:right">${Math.round(v).toLocaleString('en-GB')}</td></tr>`).join("")||'<tr><td class="note" colspan="2">No page data yet.</td></tr>';
+ const keyPage=frag=>{const rows=(V.ps||[]).filter(p=>(p.page_path||"").toLowerCase().includes(frag));if(!rows.length)return null;return {views:rows.reduce((a,p)=>a+(Number(p.views)||0),0),sess:rows.reduce((a,p)=>a+(Number(p.sessions)||0),0)};};
+ const kc=keyPage('contact'),kf=keyPage('coffee');
+ const keyCard=(lab,d)=>`<div class="hero"><span class="k">${lab}</span><span class="v" style="font-size:24px">${d?Math.round(d.views).toLocaleString('en-GB'):'<span class="nd" style="font-size:0.5em">No data</span>'}</span><span class="note">${d?('views \u00b7 '+Math.round(d.sess).toLocaleString('en-GB')+' sessions'):'no visits recorded to this page yet'}</span></div>`;
+ let refs=(V.rs||[]).slice(0,12).map(p=>`<tr><td>${esc(p.source_medium)}</td><td style="text-align:right">${NDV(p.sessions)}</td></tr>`).join("")||'<tr><td class="note" colspan="2">No source data yet.</td></tr>';
+ // Clarity
+ const clSpecial=[["clarity_sessions","Clarity sessions","#8fd6c5"]];
+ let claCards=clSpecial.map(([k,t,c])=>trendCard(t,k,c)).join("");
+ const behav=[["Scroll depth","clarity_scroll_depth"],["Dead clicks","clarity_dead_clicks"],["Rage clicks","clarity_rage_clicks"]];
+ let behavCards=behav.map(([t,k])=>{const last=[...wmSeries(k)].reverse().find(x=>x.v!=null);return `<div class="hero"><span class="k">${t}</span><span class="v" style="font-size:24px">${last?Math.round(last.v).toLocaleString('en-GB'):'<span class="nd" style="font-size:0.5em">No data</span>'}</span><span class="note">${last?'latest week':'not collected yet'}</span></div>`;}).join("");
+ // AI visibility
+ const aiLab={clarity_citations_60d:"Clarity AI citations (60d)",clarity_ai_referred_sessions_60d:"AI-referred sessions (60d)",clarity_ai_referred_sessions_7d:"AI-referred sessions (7d)",ga4_ai_assistant_sessions_period:"GA4 AI assistant sessions",share_of_authority:"Share of authority",grounding_queries:"Grounding queries"};
+ let aiCards=Object.keys(aiLab).map(k=>{const a=aiVal(k);return `<div class="hero"><span class="k">${aiLab[k]}</span><span class="v" style="font-size:24px">${NDV(a.v,a.nd)}</span></div>`;}).join("");
+ const aiTrend=trendCard("AI search sessions (weekly)","ai_search_sessions","#c58fd6");
+ const aisr=V.aisr||[];
+ let aiRows=aisr.length?aisr.slice(0,40).map(a=>`<tr><td class="muted">${a.week_start?fmtDate(a.week_start):''}</td><td>${esc(a.assistant||'')}</td><td>${esc((a.query_text||'').slice(0,80))}</td><td>${a.appeared===true?'<span class="rag g" style="padding:1px 7px">yes</span>':(a.appeared===false?'<span class="rag r" style="padding:1px 7px">no</span>':'<span class="nd">\u2013</span>')}</td><td>${a.cited_page?(a.citation_url?`<a href="${esc(a.citation_url)}" target="_blank" rel="noopener">${esc(a.cited_page)}</a>`:esc(a.cited_page)):'<span class="nd">\u2013</span>'}</td></tr>`).join(""):'';
+ const aiSearchBlock=aisr.length?`<div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Week</th><th style="text-align:left">Assistant</th><th style="text-align:left">Query / prompt</th><th style="text-align:left">Astrik shown</th><th style="text-align:left">Cited page</th></tr></thead><tbody>${aiRows}</tbody></table></div>`:'<p class="note"><b>No data yet \u2013 collection will fill this.</b> When Muse\u2019s weekly check records which AI-assistant prompts surface Astrik Studio (and which page they cite), they appear here. Nothing is invented.</p>';
+ // annotations
+ const wch=(V.wch||[]).slice().sort((a,b)=>(a.changed_on<b.changed_on?1:-1));
+ let annRows=wch.length?wch.slice(0,12).map(c=>`<tr><td class="muted">${fmtDate(c.changed_on)}</td><td>${esc(c.area||'')}</td><td>${esc(c.description||'')}${c.url?` <a href="${esc(c.url)}" target="_blank" rel="noopener">link</a>`:''}</td></tr>`).join(""):'<tr><td class="note" colspan="3">No website changes logged yet.</td></tr>';
+ $("#view-website").innerHTML=`<div class="sc-head"><h2>Website &amp; AI</h2><span class="note">GA4, Microsoft Clarity and AI visibility over time. Trends are weekly; daily is not collected yet. Patterns are correlation, not proof of cause.</span></div>
+ <div class="banner">Enquiry conversions show as No data, not zero: GA4 has no enquiry key event configured yet, so this is a measurement gap, not proof of no enquiries. Genuine form enquiries are tracked separately (HubSpot).</div>
+ <div class="cgrid" style="margin-bottom:14px">${ga4cards}${erCard}</div>
+ <div class="cgrid" style="margin-bottom:14px"><div class="chartcard"><h3>Top pages (by views)</h3><table style="width:100%;font-size:13px;margin-top:6px"><thead><tr><th style="text-align:left">Page</th><th>Views</th></tr></thead><tbody>${pagesRows}</tbody></table></div><div class="chartcard"><h3>Key pages</h3><div class="heroes" style="margin-top:6px">${keyCard('/contact',kc)}${keyCard('/coffee',kf)}</div><p class="note" style="margin-top:6px">Views and sessions to your enquiry and coffee pages.</p></div><div class="chartcard"><h3>Where visits came from</h3><table style="width:100%;font-size:13px;margin-top:6px"><thead><tr><th style="text-align:left">Source / medium</th><th>Sessions</th></tr></thead><tbody>${refs}</tbody></table></div></div>
+ <h2 style="margin:18px 0 8px">Microsoft Clarity</h2>
+ <div class="cgrid" style="margin-bottom:10px">${claCards}</div>
+ <div class="heroes" style="margin-bottom:14px">${behavCards}</div>
+ <p class="note" style="margin:-6px 0 14px">Scroll depth, dead clicks and rage clicks are mostly No data historically; they chart once Clarity values are collected weekly. No data never shows as zero.</p>
+ <h2 style="margin:18px 0 8px">AI visibility</h2>
+ <span class="note">How often AI assistants surface Astrik. Null means not measured yet, not zero.</span>
+ <div class="heroes" style="margin:8px 0 14px">${aiCards}</div>
+ <div class="cgrid" style="margin-bottom:14px">${aiTrend}</div>
+ <div class="card" style="margin-bottom:14px"><h3>AI search queries where Astrik appears</h3><p class="note" style="margin:2px 0 8px">Prompts/questions to AI assistants that surface Astrik Studio, and the page they cite.</p>${aiSearchBlock}</div>
+ <div class="card"><h3>Noted website changes</h3><p class="note" style="margin:2px 0 8px">Context for the trends above \u2013 only changes that were logged, with their date. Nothing is inferred.</p><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Date</th><th style="text-align:left">Area</th><th style="text-align:left">Change</th></tr></thead><tbody>${annRows}</tbody></table></div>`;
 }
 function renderOpps(){
  const order={High:0,Medium:1,Low:2};
@@ -446,19 +578,132 @@ function renderReview(){
  const sessions=V.ww.reduce((a,w)=>a+(w.sessions||0),0);
  const ranked=V.cp.map(p=>{const m=V.cm.find(x=>x.post_id===p.id)||{};return {p,imp:m.impressions||0};}).sort((a,b)=>b.imp-a.imp);
  const top=ranked[0];
- $("#view-review").innerHTML=`<div class="sc-head"><h2>Period review</h2><span class="note">A quick read of the 13 week period. Correlation, not causation.</span></div>
+ $("#view-review").innerHTML=`<div class="sc-head"><h2>Period review</h2><button class="btn primary small" onclick="go('business','next')">Plan next scorecard \u203a</button><span class="note">A quick read of the 13 week period. Correlation, not causation.</span></div>
  <div class="heroes"><div class="hero accent"><span class="k">Active pipeline</span><span class="v">${active}</span></div><div class="hero"><span class="k">Posts published</span><span class="v">${posts}</span></div><div class="hero"><span class="k">Website sessions</span><span class="v">${sessions}</span></div></div>
  <div class="card"><h3>What stands out</h3><ul style="font-size:14px;line-height:1.7;margin:8px 0 0;padding-left:18px"><li>Most seen post: ${top&&top.p?esc((top.p.topic||top.p.title||"").slice(0,70))+" ("+top.imp+" impressions)":"no data"}.</li><li>Enquiry tracking is a measurement gap, so website enquiries read as no data, not zero.</li><li>Discovery calls are tracked only from 18 Dec 2026, so earlier weeks show no data.</li></ul><p class="note" style="margin-top:10px">A fuller automatic review builds up as more weeks are collected by Muse.</p></div>`;
+}
+
+/* ===== Conversion model + Next scorecard (item 2) + attention board (item 5) ===== */
+const PRIOR_N=20, PRIOR_W=1;          // prior worth 20 conversations / 1 win => 5% starting estimate
+const CLIENTS_PER_MONTH=0.5;          // rhythm target: 1 new client every 2 months
+function nnCount(a){return a.filter(v=>v!=null).length;}
+function pct1(x){return (x*100).toFixed(1)+'%';}
+function convModel(){const c=(V.conv&&V.conv[0])||{};const conversations=Number(c.conversations||0);const wins=Number(c.overall_wins||0);const rawRate=conversations>0?wins/conversations:null;const blended=(wins+PRIOR_W)/(conversations+PRIOR_N);const dataWeight=conversations/(conversations+PRIOR_N);return{conversations,wins,rawRate,blended,dataWeight,c};}
+function confNote(dw){if(dw<0.1)return "based almost entirely on the 5% estimate";if(dw<0.4)return "based mostly on the estimate";if(dw<0.75)return "a blend of your data and the estimate";return "based mostly on your own data";}
+function scWeekly(metric){return (V.sc||[]).filter(r=>r.metric===metric).slice().sort((a,b)=>a.week_start<b.week_start?-1:1);}
+function pace(metric,n){const today=todayISO();const rows=scWeekly(metric).filter(r=>r.week_start<=today&&r.resolved_value!=null);const last=rows.slice(-n);return last.length?last.reduce((a,r)=>a+Number(r.resolved_value),0)/last.length:null;}
+function ragFromRatio(r){if(r==null)return 'n';if(r>=1)return 'g';if(r>=0.6)return 'a';return 'r';}
+function ragChip(s,label){const map={g:'On track',a:'Watch',r:'Behind',n:'Not enough data'};return `<span class="rag ${s}">${label||map[s]}</span>`;}
+/* --- attention board --- */
+function metricCard(cfg){
+ let vals,last,cur,prev,has;
+ if(cfg.scKey){const rows=scWeekly(cfg.scKey);vals=rows.map(r=>r.resolved_value==null?null:Number(r.resolved_value));const today=todayISO();const fr=rows.filter(r=>r.week_start<=today&&r.resolved_value!=null);has=fr.length>0;last=has?Number(fr[fr.length-1].resolved_value):null;cur=fr.slice(-4).length?fr.slice(-4).reduce((a,r)=>a+Number(r.resolved_value),0)/fr.slice(-4).length:null;prev=fr.length>=8?fr.slice(-8,-4).reduce((a,r)=>a+Number(r.resolved_value),0)/4:null;}
+ else{const s=wmSeries(cfg.key);vals=s.map(x=>x.v);const nn=s.filter(x=>x.v!=null);has=nn.length>0;last=has?nn[nn.length-1].v:null;cur=avgLast(cfg.key,4);prev=priorAvg(cfg.key,4);}
+ const p=pctChange(cur,prev);let status,reason;
+ if(!has||nnCount(vals)<2){status='n';reason='Not enough data yet to call a trend.';}
+ else if(p==null){status='n';reason='Only one period of data so far.';}
+ else if(p>=0){status='g';reason='Up on the previous 4 weeks.';}
+ else if(p>=-15){status='a';reason='Slightly down vs the previous 4 weeks.';}
+ else{status='r';reason='Down on the previous 4 weeks.';}
+ if(cfg.paceOverride){status=cfg.paceOverride.status;reason=cfg.paceOverride.reason;}
+ const lastHTML=last==null?'<span class="nd" style="font-size:.55em">No data</span>':Math.round(last).toLocaleString('en-GB')+(cfg.unit||'');
+ const types={fact:'FACT',corr:'CORRELATION',hyp:'HYPOTHESIS',attr:'KNOWN ATTRIBUTION'};
+ return `<div class="mcard ${status}"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><span class="mk">${cfg.label}</span><span class="lbl ${cfg.lbltype||'corr'}">${types[cfg.lbltype||'corr']}</span></div><div class="mv">${lastHTML}</div>${nnCount(vals)>=2?('<div>'+deltaHTML(cur,prev)+' <span class="note">vs prev 4 wks</span></div>'+sparkline(vals,status==='r'?'#e0897f':'#b2cf8d')):''}<div style="margin:4px 0">${ragChip(status)}</div><div class="mwhy">${reason}${cfg.action&&(status==='r'||status==='a')?(' <b>Try:</b> '+cfg.action):''}</div>${cfg.why?('<div class="note" style="margin-top:3px">'+cfg.why+'</div>'):''}${cfg.benchmark?('<div class="note">Benchmark: '+cfg.benchmark+'</div>'):''}</div>`;
+}
+function attnBoard(){
+ const m=convModel();const pw4=pace('conversations',4);const reqWeek=m.blended>0?CLIENTS_PER_MONTH/m.blended*12/52:null;
+ let convPO;if(m.conversations===0){convPO={status:'a',reason:'Pipeline conversation logging is just starting \u2013 log conversations as they happen to track this.'};}
+ else if(pw4!=null&&reqWeek){convPO={status:ragFromRatio(pw4/reqWeek),reason:'About '+pw4.toFixed(1)+'/wk vs ~'+reqWeek.toFixed(1)+' needed for 1 client every 2 months.'};}
+ else convPO={status:'n',reason:'Not enough logged conversations yet.'};
+ const cards=[
+  metricCard({label:'Content posts',key:'posts_total_all_channels',lbltype:'corr',why:'Awareness feeds everything downstream.',action:'keep a steady posting cadence.'}),
+  metricCard({label:'Impressions',key:'impressions',lbltype:'corr',action:'test hooks and formats that travel.'}),
+  metricCard({label:'Engagement',key:'engagement',lbltype:'corr',benchmark:'IG engagement ~1\u20133% is healthy (varies by account; source: common 2024 social benchmarks, editable)',action:'reply to comments, prompt saves and shares.'}),
+  metricCard({label:'IG profile views',key:'ig_profile_views',lbltype:'corr',why:'Profile views come before bio-link clicks.'}),
+  metricCard({label:'Website sessions',key:'ga4_sessions',lbltype:'corr',action:'point CTAs at /contact and /coffee.'}),
+  metricCard({label:'AI search sessions',key:'ai_search_sessions',lbltype:'hyp',why:'Visits we think came from AI assistants.'}),
+  metricCard({label:'Form enquiries',key:'genuine_form_enquiries',lbltype:'attr',why:'Enquiries attributed to the website form (HubSpot).',action:'follow up fast while interest is warm.'}),
+  metricCard({label:'Conversations',scKey:'conversations',lbltype:'corr',why:'Unique people reaching Conversation Started.',paceOverride:convPO,action:'book more coffees and outreach.'}),
+  metricCard({label:'Wins',scKey:'wins',lbltype:'attr',why:'Clients won \u2013 wins lag conversations, so this moves last.'})
+ ].join("");
+ const chain=`<div class="chain"><b>Actions</b> <span class="ar">\u2192</span> engagement <span class="ar">\u2192</span> website / AI <span class="ar">\u2192</span> enquiries <span class="ar">\u2192</span> conversations <span class="ar">\u2192</span> <b>wins</b> <span class="ar">\u2192</span> revenue</div>`;
+ return `<div style="margin-bottom:18px"><div class="sc-head"><h2>What needs attention</h2><span class="note">Your core metrics, chained. Red/amber/green is vs your own recent pace; small samples and No data show grey, never red.</span></div>${chain}<div class="attn">${cards}</div><p class="note" style="margin-top:8px"><b>FACT</b> measured directly \u00b7 <b>CORRELATION</b> moves with other metrics, cause not proven \u00b7 <b>HYPOTHESIS</b> a believed but unconfirmed link \u00b7 <b>KNOWN ATTRIBUTION</b> tied to a source in the data. Story link and sticker taps are mostly No data historically.</p></div>`;
+}
+/* --- Next scorecard --- */
+const NX_METRICS=[
+ {k:'conversations',label:'Conversations started',impact:3,hist:'conversations_started',why:'The single biggest driver of wins in your model.'},
+ {k:'coffee_chats',label:'1:1s / coffees',impact:3,hist:'coffee_1to1_likely',why:'Warm, high-intent conversations convert best.'},
+ {k:'outreach',label:'Outreach messages',impact:3,hist:null,why:'Feeds new conversations at the top of the funnel.'},
+ {k:'networking',label:'Networking contacts',impact:2,hist:null,why:'Your warmest source of conversations.'},
+ {k:'follow_ups',label:'Follow-ups',impact:2,hist:'followups_sent',why:'Moves stalled contacts forward; cheap to do.'},
+ {k:'discovery_calls',label:'Discovery calls',impact:3,hist:null,why:'Qualifies prospects and precedes proposals.'},
+ {k:'proposals_sent',label:'Proposals',impact:3,hist:'proposals_sent',why:'Closest step to a win (20\u201330% typically close).'},
+ {k:'enquiries',label:'Form enquiries',impact:2,hist:'genuine_form_enquiries',why:'Inbound leads \u2013 leading indicator, track don\u2019t force.'},
+ {k:'instagram',label:'Instagram posts',impact:1,hist:null,why:'Awareness and profile views.'},
+ {k:'linkedin',label:'LinkedIn posts',impact:1,hist:null,why:'B2B reach to decision-makers.'}
+];
+const NX_STARTER={outreach:10,networking:1,discovery_calls:1,instagram:3,linkedin:2,coffee_chats:2,follow_ups:5,proposals_sent:1,enquiries:1};
+let NX_T={};
+function nxSuggest(mc,reqConvWk){if(mc.k==='conversations')return Math.max(1,Math.ceil(reqConvWk||3));const h=mc.hist?avgLast(mc.hist,8):null;if(h!=null&&h>0)return Math.max(1,Math.round(h));if(mc.k==='outreach')return Math.max(5,Math.ceil((reqConvWk||3)/0.3));return NX_STARTER[mc.k]||1;}
+function renderNext(){
+ if(!$("#view-next"))return;
+ const m=convModel();const blended=m.blended;const reqMonth=blended>0?CLIENTS_PER_MONTH/blended:null;const reqWeek=reqMonth!=null?reqMonth*12/52:null;const req2mo=blended>0?1/blended:null;
+ const pace4=pace('conversations',4),pace8=pace('conversations',8);
+ NX_METRICS.forEach(mc=>{if(NX_T[mc.k]==null)NX_T[mc.k]=nxSuggest(mc,reqWeek);});
+ if(NX_T.__weeks==null)NX_T.__weeks=13;
+ const coh=m.c;const cohRows=[['Conversations started',coh.conversations],['Reached Lead',coh.reached_lead],['Reached Prospect',coh.reached_prospect],['Reached Discovery',coh.reached_discovery],['Reached Proposal',coh.reached_proposal],['Reached Won',coh.reached_won]];
+ const cohMax=Math.max(1,Number(coh.conversations||0));
+ let cohBars=cohRows.map(([l,v])=>{const n=Number(v||0);const w=Math.max(3,Math.round(n/cohMax*100));return `<div class="frow"><span class="muted">${l}</span><div class="ftrack"><div class="fbar" style="width:${w}%"></div></div><span class="fnum">${coh.conversations?n:'<span class="nd">\u2013</span>'}</span></div>`;}).join("");
+ const paceStatus=(m.conversations===0)?'a':ragFromRatio(pace4!=null&&reqWeek?pace4/reqWeek:null);
+ const A=`<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Conversation \u2192 client conversion</h2><p class="note">A conversation = a unique person reaching <b>Conversation Started</b> (not each message). Wins lag conversations, so early rates are uncertain. Correlation is not proof of cause.</p></div>
+  <div class="heroes" style="margin:8px 0"><div class="hero"><span class="k">Raw actual rate</span><span class="v">${m.rawRate==null?'<span class="nd" style="font-size:0.5em">No data</span>':pct1(m.rawRate)}</span><span class="note">${m.wins} wins / ${m.conversations} conversations (measured)</span></div><div class="hero accent"><span class="k">Blended rate (used for planning)</span><span class="v">${pct1(blended)}</span><span class="note">(${m.wins}+1) / (${m.conversations}+20)</span></div><div class="hero"><span class="k">Confidence</span><span class="v" style="font-size:17px">${confNote(m.dataWeight)}</span><span class="note">sample: ${m.conversations} conversations</span></div></div>
+  <p class="note" style="margin:0 0 6px">Starting estimate <b>5%</b> (1 win per 20 warm conversations), labelled an estimate not a measurement. Sensitivity: pessimistic <b>3%</b>, base <b>5%</b>, optimistic <b>10%</b>. The blended rate shifts toward your real data as conversations build up.</p>
+  <h3 style="margin-top:8px">Conversation cohort</h3>${coh.conversations?`<div class="funnel" style="margin-top:8px">${cohBars}</div>`:'<p class="note">No conversations logged in the pipeline yet, so the cohort funnel is empty. It fills as people move through Conversation Started \u2192 Lead \u2192 Prospect \u2192 Discovery \u2192 Proposal \u2192 Won.</p>'}</div>`;
+ const B=`<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Rhythm target \u2013 1 client every 2 months</h2><p class="note">That is 0.5 clients a month. At your blended ${pct1(blended)} rate:</p></div>
+  <div class="heroes" style="margin:8px 0"><div class="hero accent"><span class="k">Conversations / month</span><span class="v">${reqMonth==null?'\u2013':Math.ceil(reqMonth)}</span><span class="note">\u2248 ${reqMonth?reqMonth.toFixed(1):'\u2013'} needed</span></div><div class="hero"><span class="k">Per week</span><span class="v">${reqWeek==null?'\u2013':Math.ceil(reqWeek)}</span><span class="note">\u2248 ${reqWeek?reqWeek.toFixed(1):'\u2013'}/wk \u00b7 ${req2mo?Math.ceil(req2mo):'\u2013'} per 2 months</span></div><div class="hero"><span class="k">Your pace (last 4 wks)</span><span class="v">${pace4==null?'<span class="nd" style="font-size:0.5em">No data</span>':pace4.toFixed(1)}</span><span class="note">8-wk: ${pace8==null?'\u2013':pace8.toFixed(1)+'/wk'}</span></div><div class="hero"><span class="k">Status</span><span class="v" style="font-size:15px">${ragChip(paceStatus)}</span><span class="note">${m.conversations===0?'logging just starting':(pace4!=null&&reqWeek?('gap '+(reqWeek-pace4).toFixed(1)+'/wk'):'')}</span></div></div>
+  <p class="note">At 5% that is ~10 conversations a month, about 2\u20133 a week, 20 per 2 months. These recalculate automatically as your blended rate changes.</p></div>`;
+ let rows=NX_METRICS.map(mc=>{const h=mc.hist?avgLast(mc.hist,8):null;const fc=mc.k==='conversations'?`\u2248 ${(NX_T.__weeks*NX_T[mc.k]*blended).toFixed(1)} wins over ${NX_T.__weeks} wks`:(h!=null?`your recent avg ${h.toFixed(1)}/wk`:'no history \u2013 starter target');return `<div class="nx-row"><div><div><b>${mc.label}</b> <span class="lbl ${mc.impact>=3?'fact':'corr'}" title="impact">impact ${'\u2605'.repeat(mc.impact)}${'\u2606'.repeat(3-mc.impact)}</span></div><div class="why">${mc.why}</div></div><div><input class="tgt-in" data-nk="${mc.k}" inputmode="numeric" value="${NX_T[mc.k]}"> <span class="note">/wk</span></div><div class="fc" id="fc-${mc.k}">${fc}</div></div>`;}).join("");
+ const C=`<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Suggested next-period targets</h2><p class="note">Up to ${NX_METRICS.length} metrics, ranked by impact, effort and your own history. Edit any target; the forecast updates live. Nothing is pushed live until you confirm.</p></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">Plan length <input id="nx-weeks" class="tgt-in" style="width:60px" inputmode="numeric" value="${NX_T.__weeks}"> weeks</div>
+  <div class="nx-head"><span>Metric</span><span>Target</span><span>Expected result</span></div>${rows}</div>`;
+ const cohRate=(stage)=>{const c=m.c;return (c.conversations&&Number(c.conversations)>0)?(Number(c[stage]||0)/Number(c.conversations)):null;};
+ const defLead=cohRate('reached_lead')!=null?Math.round(cohRate('reached_lead')*100):50;
+ const defProp=cohRate('reached_proposal')!=null?Math.round(cohRate('reached_proposal')*100):20;
+ const D=`<div class="card" style="margin-bottom:16px"><div class="card-head"><h2>Forecast</h2><p class="note">From the conversations target above. Assumptions are editable and shown as estimates, not promises. Ranges, never a single promised number.</p></div>
+  <div class="asm" style="margin:8px 0"><label>Conv \u2192 win low %<input id="nx-r-low" class="tgt-in" value="3"></label><label>base %<input id="nx-r-base" class="tgt-in" value="5"></label><label>high %<input id="nx-r-high" class="tgt-in" value="10"></label><label>Conv \u2192 lead %<input id="nx-s-lead" class="tgt-in" value="${defLead}"></label><label>Conv \u2192 proposal %<input id="nx-s-prop" class="tgt-in" value="${defProp}"></label></div>
+  <div id="nx-forecast"></div></div>`;
+ $("#view-next").innerHTML=`<div class="sc-head"><h2>Next scorecard</h2><span class="note">A suggested next 13-week scorecard with a live conversion model. Pushing live never changes your current period.</span></div>${A}${B}${C}${D}<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:48px"><button class="btn primary" id="nx-push">Review &amp; push live as next scorecard \u203a</button><button class="btn" id="nx-save">Save as draft</button></div>`;
+ $("#view-next").querySelectorAll('[data-nk]').forEach(i=>i.addEventListener('input',()=>{NX_T[i.dataset.nk]=i.value===''?0:Number(i.value);nxRecalc();}));
+ $("#nx-weeks").addEventListener('input',()=>{NX_T.__weeks=Number($("#nx-weeks").value)||13;nxRecalc();});
+ ['nx-r-low','nx-r-base','nx-r-high','nx-s-lead','nx-s-prop'].forEach(id=>{const e=$("#"+id);if(e)e.addEventListener('input',nxRecalc);});
+ $("#nx-push").onclick=nxPush;$("#nx-save").onclick=()=>nxSave(false);
+ nxRecalc();
+}
+function nxRecalc(){
+ const weeks=Number(($("#nx-weeks")||{}).value)||13;const conv=Number(NX_T.conversations||0);const convTot=conv*weeks;
+ const low=(Number(($("#nx-r-low")||{}).value)||0)/100,base=(Number(($("#nx-r-base")||{}).value)||0)/100,high=(Number(($("#nx-r-high")||{}).value)||0)/100;
+ const rLead=(Number(($("#nx-s-lead")||{}).value)||0)/100,rProp=(Number(($("#nx-s-prop")||{}).value)||0)/100;
+ const leads=convTot*rLead,props=convTot*rProp;
+ const hasCoh=(convModel().c.conversations||0)>0;
+ const fcEl=$("#nx-forecast");if(fcEl)fcEl.innerHTML=`<div class="heroes"><div class="hero"><span class="k">Conversations (plan)</span><span class="v">${Math.round(convTot)}</span><span class="note">${conv}/wk \u00d7 ${weeks} wks</span></div><div class="hero"><span class="k">Expected leads</span><span class="v">${Math.round(leads)}</span><span class="note">at ${(rLead*100).toFixed(0)}% (est)</span></div><div class="hero"><span class="k">Expected proposals</span><span class="v">${Math.round(props)}</span><span class="note">at ${(rProp*100).toFixed(0)}% (est)</span></div><div class="hero accent"><span class="k">Expected wins (range)</span><span class="v">${(convTot*low).toFixed(1)}\u2013${(convTot*high).toFixed(1)}</span><span class="note">base ${(convTot*base).toFixed(1)} at ${(base*100).toFixed(0)}%</span></div></div><p class="note" style="margin-top:6px">Ranges, not promises. Lead and proposal figures use editable assumed rates${hasCoh?' (pre-filled from your cohort where available)':' (no cohort data yet, so these are estimates)'}.</p>`;
+ const fcc=$("#fc-conversations");if(fcc)fcc.innerHTML=`\u2248 ${(convTot*base).toFixed(1)} wins over ${weeks} wks (${(base*100).toFixed(0)}%; ${(convTot*low).toFixed(1)}\u2013${(convTot*high).toFixed(1)} at ${(low*100).toFixed(0)}\u2013${(high*100).toFixed(0)}%)`;
+}
+function nxTargetsPayload(){const t={};NX_METRICS.forEach(mc=>{if(NX_T[mc.k]!=null)t[mc.k]=Number(NX_T[mc.k]);});return t;}
+async function nxSave(applied){const weeks=Number(NX_T.__weeks)||13;const payload={organisation_id:1,status:applied?'applied':'draft',weeks,targets:nxTargetsPayload(),assumptions:{blended:convModel().blended,clients_per_month:CLIENTS_PER_MONTH,low:Number(($("#nx-r-low")||{}).value),base:Number(($("#nx-r-base")||{}).value),high:Number(($("#nx-r-high")||{}).value)},created_via:'dashboard'};const{data,error}=await sb.from('scorecard_plans').insert(payload).select().maybeSingle();if(error){toast('Save failed: '+error.message);return null;}toast(applied?'Plan recorded':'Draft saved');return data;}
+function nxPush(){const weeks=Number(NX_T.__weeks)||13;const t=nxTargetsPayload();const list=Object.entries(t).map(([k,v])=>`${(NX_METRICS.find(m=>m.k===k)||{}).label||k}: <b>${v}</b>/wk`).join('<br>');
+ openModal(`<h2>Push live as next scorecard?</h2><p class="note">This sets these weekly targets for the <b>next</b> 13-week period only. Your current period is never changed, and only targets are set \u2013 your actuals stay untouched.</p><div class="card" style="margin:10px 0;max-height:220px;overflow:auto;font-size:13px">${list}</div><p class="note">Weeks: ${weeks}</p><div class="row" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="nxp-cancel">Cancel</button><button class="btn primary" id="nxp-go">Push live</button></div>`);
+ $("#nxp-cancel").onclick=closeModal;
+ $("#nxp-go").onclick=async()=>{$("#nxp-go").disabled=true;const plan=await nxSave(true);const{data,error}=await sb.rpc('apply_next_scorecard',{p_targets:t,p_weeks:weeks,p_plan_id:plan?plan.id:null});if(error){toast('Push failed: '+error.message);$("#nxp-go").disabled=false;return;}closeModal();toast('Next scorecard set for period '+(data&&data.target_period));const sc=await sb.from('v_scorecard').select('*');V.sc=sc.data||V.sc;renderScorecard();};
 }
 
 /* ---- FINANCE (reads org-gated bridge views; Zoho is source of truth) ---- */
 let F={};
 const gbp=v=>'£'+Number(v||0).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
-function finEmpty(){return !F.sync || F.sync.status!=='connected' || ((F.sync.invoice_count||0)===0 && (F.sync.expense_count||0)===0);}
+function finEmpty(){const s=F.sync||{};const hasCounts=(s.invoice_count||0)>0||(s.expense_count||0)>0;const t=F.tot||{};const hasTot=t&&((t.invoiced||0)>0||(t.received||0)>0||(t.expenses||0)>0);return !(hasCounts||hasTot);}
 function fval(v){return finEmpty()?'<span class="nd" style="font-size:0.5em">No data</span>':gbp(v);}
 function fkpi(label,val,sub,accent){return `<div class="hero${accent?' accent':''}"><span class="k">${label}</span><span class="v">${fval(val)}</span>${sub?`<span class="note">${sub}</span>`:''}</div>`;}
 function finProfit(){const t=F.tot||{};return (t.received||0)-(t.expenses||0);}
-function finBannerHTML(){const st=F.sync?F.sync.status:'unknown';const last=F.sync&&F.sync.last_sync_at?(' Last sync: '+fmtDate(F.sync.last_sync_at)+'.'):'';return `<div class="banner">Finance is ${st==='connected'?'connected to Zoho':'<b>not connected to Zoho yet</b>'}.${last} ${finEmpty()?'No finance data has synced from Zoho, so figures show as No data. Connect Zoho and run a sync in Sync / settings to populate these.':''}</div>`;}
+function finBannerHTML(){const s=F.sync||{};const last=s.last_sync_at?(' Last synced '+fmtDate(s.last_sync_at)+'.'):'';if(finEmpty())return `<div class="banner"><b>No finance data yet.</b> Zoho is the source of truth; figures appear here once a sync has run.${last}</div>`;const live=s.status==='connected';return `<div class="banner">Figures are mirrored from Zoho, which stays the source of truth.${last} ${live?'Live auto-sync is connected.':'Live auto-sync is not connected yet, so figures refresh when a sync is run rather than automatically.'}</div>`;}
 function renderFinOverview(){const t=F.tot||{};const p=finProfit();const rate=(t.tax_pot_pct!=null?t.tax_pot_pct:25);const taxpot=p>0?p*rate/100:0;$("#fview-overview").innerHTML=finBannerHTML()+`<div class="sc-head"><h2>Finance overview</h2><span class="note">Zoho is the source of truth; Supabase mirrors it for reporting. Figures are actual unless labelled estimate.</span></div><div class="heroes">${fkpi("Revenue invoiced",t.invoiced)}${fkpi("Revenue received",t.received,null,true)}${fkpi("Outstanding",t.outstanding)}${fkpi("Overdue",t.overdue)}${fkpi("Expenses",t.expenses)}${fkpi("Profit (cash)",p,"received minus expenses")}${fkpi("Tax pot (estimate)",taxpot,rate+"% of profit")}</div>`;}
 function monTable(){const rows=(F.mon||[]).slice().reverse();if(finEmpty()||!rows.length)return '<p class="note">No data yet. Figures appear once Zoho has synced.</p>';return `<div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Month</th><th>Invoiced</th><th>Received</th><th>Expenses</th><th>Profit</th></tr></thead><tbody>${rows.map(m=>`<tr><td>${m.month}</td><td style="text-align:right">${gbp(m.invoiced)}</td><td style="text-align:right">${gbp(m.received)}</td><td style="text-align:right">${gbp(m.expenses)}</td><td style="text-align:right">${gbp((m.received||0)-(m.expenses||0))}</td></tr>`).join("")}</tbody></table></div>`;}
 function renderFinCashflow(){$("#fview-cashflow").innerHTML=`<div class="sc-head"><h2>Cash flow</h2><span class="note">Money in (payments received) vs out (expenses), by month.</span></div><div class="card">${monTable()}</div>`;}
@@ -469,7 +714,11 @@ function renderFinTaxpot(){const t=F.tot||{};const p=finProfit();const rate=(t.t
 function renderFinDrafts(){const d=F.dr||[];const body=!d.length?'<p class="note">No drafts waiting. When Claude or ChatGPT prepares an expense or invoice it appears here with supplier, amount, category, VAT, due date and a duplicate check, for you to approve, edit or reject before it is submitted to Zoho.</p>':d.map(x=>`<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px"><h3>${esc(x.kind||"draft")} ${x.amount!=null?("· "+gbp(x.amount)):""}</h3><span class="chip">${esc(x.status)}</span></div><p class="note">${esc(x.summary||"")}</p></div>`).join("");$("#fview-drafts").innerHTML=`<div class="sc-head"><h2>Drafts / approvals</h2><span class="note">Assistant-prepared items awaiting your approval before they go to Zoho.</span></div>${d.length?body:`<div class="card">${body}</div>`}`;}
 function renderFinSync(){const s=F.sync||{};const g=F.setg||{};$("#fview-sync").innerHTML=`<div class="sc-head"><h2>Sync / settings</h2></div><div class="card" style="margin-bottom:14px"><h3>Zoho connection</h3><p>Status: <b>${esc(s.status||"unknown")}</b>${s.zoho_org_name?(" · "+esc(s.zoho_org_name)):""}</p><p class="note">Invoices mirrored: ${s.invoice_count||0} · Expenses: ${s.expense_count||0} · Open drafts: ${s.open_drafts||0}${s.last_sync_at?(" · Last sync "+fmtDate(s.last_sync_at)):""}</p>${s.status!=='connected'?'<p class="note">Zoho is not connected yet. Connecting Zoho and running the first sync is the next step to populate real finance figures. Zoho remains the source of truth.</p>':""}${s.last_error?`<p class="banner err">${esc(s.last_error)}</p>`:""}</div><div class="card"><h3>Finance settings</h3><p class="note">Tax pot rate: ${g.tax_pot_pct!=null?g.tax_pot_pct+"%":"–"} · Accounting basis: ${esc(g.accounting_basis||"–")} · Currency: ${esc(g.base_currency||"–")} · VAT registered: ${g.vat_registered?"yes":"no"} · Approval threshold: ${g.approval_threshold_pence!=null?gbp(g.approval_threshold_pence/100):"–"}</p></div>`;}
 function renderBizFin(){const el=$("#biz-fin");if(!el)return;const t=F.tot||{};const p=finProfit();el.innerHTML=`<div class="card-head"><h2>Money (from Finance)</h2><p class="note">Zoho-mirrored figures. <a href="#finance/overview">Open Finance ›</a></p></div><div class="heroes" style="margin:8px 0 0">${fkpi("Revenue received",t.received,null,true)}${fkpi("Outstanding",t.outstanding)}${fkpi("Expenses",t.expenses)}${fkpi("Profit (cash)",p)}</div>${finEmpty()?'<p class="note" style="margin-top:8px">Connect Zoho in Finance → Sync / settings to see live figures.</p>':''}`;}
-async function loadFinance(){FIN_LOADED=true;try{const r=await Promise.all([sb.from("fin_totals").select("*").maybeSingle(),sb.from("fin_sync_status").select("*").maybeSingle()]);F={tot:r[0].data,sync:r[1].data};}catch(e){F={tot:null,sync:null};}renderBizFin();}
+async function loadFinance(){FIN_LOADED=true;
+ const qs=[["fin_totals",true],["fin_monthly",false],["fin_invoices",false],["fin_expenses",false],["fin_drafts",false],["fin_sync_status",true],["fin_settings",true]];
+ const res=await Promise.all(qs.map(([t,single])=>{let q=sb.from(t).select("*");if(t==="fin_invoices")q=q.limit(200);if(t==="fin_expenses")q=q.limit(400);return (single?q.maybeSingle():q).then(r=>r.data).catch(()=>single?null:[]);}));
+ F={tot:res[0],mon:res[1]||[],inv:res[2]||[],exp:res[3]||[],dr:res[4]||[],sync:res[5],setg:res[6]};
+ renderFinOverview();renderFinCashflow();renderFinInvoices();renderFinExpenses();renderFinProfit();renderFinTaxpot();renderFinDrafts();renderFinSync();renderBizFin();}
 
 boot();
 </script>
