@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="finance-plan.js"></script>
 <style>
 :root{color-scheme:dark;--page:#212121;--surface:#2a2a28;--surface-2:#33332f;--line:#3d3d38;--ink:#e9e5d5;--ink-2:#aaa696;--green:#b2cf8d;--pink:#d7c6c5;--dark-green:#32472b;--blue:#3f70b6;--bad:#f0a6a0;--radius:18px}
 *{box-sizing:border-box}
@@ -177,6 +178,45 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
 .asm{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .asm label{font-size:11px}
 </style>
+<style id="planstyles">
+.lead{font-size:18px;line-height:1.5;color:var(--ink);margin:4px 0 14px}
+.planrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.hero .big{font-size:40px;font-weight:700;line-height:1.05;display:block;margin:2px 0 6px}
+.hero .big small{font-size:14px;font-weight:600;color:var(--ink-2)}
+.hero.pink{background:var(--pink);color:#2b2320}
+.hero.pink .k,.hero.pink .note{color:#4a3d3a}
+.pbar{position:relative;height:9px;border-radius:6px;background:rgba(255,255,255,.10);margin:6px 0 4px;overflow:visible;border:1px solid rgba(255,255,255,.06)}
+.pbar.wide{height:11px}
+.pbar>i{display:block;height:100%;border-radius:6px;background:var(--green)}
+.hero.pink .pbar{background:rgba(0,0,0,.12)} .hero.pink .pbar>i{background:#8faa5f}
+.pbar-mark{position:absolute;top:-3px;width:2px;height:15px;background:var(--ink)}
+.pbar-ends{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2)}
+.kvtab{width:100%;border-collapse:collapse;font-size:13px}
+.kvtab td{padding:3px 0;border-bottom:1px solid var(--line)}
+.kvtab td.num{text-align:right}
+.kvtab tr.tot td{font-weight:600;border-bottom:1px solid var(--line)}
+.kvtab td.ind{padding-left:14px;color:var(--ink-2)}
+.qgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.qcard{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.qh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.qk{font-size:12px;color:var(--ink-2);margin-top:8px}
+.qv{font-size:26px;font-weight:700;margin-bottom:4px}
+.bullets{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+.bullets li{margin:3px 0}
+.startlist{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font-size:12px;color:var(--ink-2)}
+.startitem b{display:inline-flex;width:18px;height:18px;border-radius:50%;background:var(--pink);color:#2b2320;align-items:center;justify-content:center;font-size:11px;margin-right:4px}
+.wigrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.wicard{display:block;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.wihead{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.setf{display:flex;flex-direction:column;font-size:12px;color:var(--ink-2);gap:3px}
+.setf input,.setf select{font:inherit}
+.settab{width:100%;border-collapse:collapse;font-size:12px}
+.settab th{text-align:left;color:var(--ink-2);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.settab td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.settab input,.settab select{width:100%;min-width:70px;font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+.btn.small{padding:3px 8px;font-size:12px}
+</style>
 </head>
 <body>
 
@@ -216,13 +256,15 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
       <button class="tab" role="tab" data-tab="review" aria-selected="false">Period review</button>
     </nav>
     <nav class="tabs fin-tabs hidden" id="fin-tabs" role="tablist">
-      <button class="tab" role="tab" data-ftab="overview" aria-selected="true">Overview</button>
+      <button class="tab" role="tab" data-ftab="wherenow" aria-selected="true">Where you're at</button>
+      <button class="tab" role="tab" data-ftab="growth" aria-selected="false">Growth plan</button>
+      <button class="tab" role="tab" data-ftab="whatif" aria-selected="false">What if</button>
       <button class="tab" role="tab" data-ftab="invoices" aria-selected="false">Invoices</button>
       <button class="tab" role="tab" data-ftab="expenses" aria-selected="false">Expenses</button>
-      <button class="tab" role="tab" data-ftab="forecast" aria-selected="false">Forecast</button>
       <button class="tab" role="tab" data-ftab="tax" aria-selected="false">Tax pot</button>
-      <button class="tab" role="tab" data-ftab="drafts" aria-selected="false">Drafts / approvals</button>
-      <button class="tab" role="tab" data-ftab="sync" aria-selected="false">Sync / settings</button>
+      <button class="tab" role="tab" data-ftab="drafts" aria-selected="false">Drafts</button>
+      <button class="tab" role="tab" data-ftab="sync" aria-selected="false">Sync</button>
+      <button class="tab" role="tab" data-ftab="settings" aria-selected="false">Settings &amp; plan</button>
     </nav>
   </header>
   <main>
@@ -252,13 +294,15 @@ table.sc .tgt{width:48px;padding:1px;text-align:center;font-size:10px;color:var(
         </select></label>
         <span class="note">UK tax year starts 6 April.</span>
       </div>
-      <section id="fview-overview"></section>
+      <section id="fview-wherenow"></section>
+      <section id="fview-growth" class="hidden"></section>
+      <section id="fview-whatif" class="hidden"></section>
       <section id="fview-invoices" class="hidden"></section>
       <section id="fview-expenses" class="hidden"></section>
-      <section id="fview-forecast" class="hidden"></section>
       <section id="fview-tax" class="hidden"></section>
       <section id="fview-drafts" class="hidden"></section>
       <section id="fview-sync" class="hidden"></section>
+      <section id="fview-settings" class="hidden"></section>
     </div>
   </main>
 </div>
@@ -294,12 +338,12 @@ $("#signout").onclick=async()=>{await sb.auth.signOut();location.reload();};
 async function boot(){const{data:{session}}=await sb.auth.getSession();if(session){$("#login").classList.add("hidden");$("#app").classList.remove("hidden");$("#who").textContent=session.user.email;await loadAll();applyHash();}else{$("#login").classList.remove("hidden");$("#app").classList.add("hidden");}}
 sb.auth.onAuthStateChange((_e,s)=>{if(s&&$("#app").classList.contains("hidden"))boot();});
 
-const FTABS=["overview","invoices","expenses","forecast","tax","drafts","sync"];
-let SCOPE="business",BIZ="dashboard",FIN="overview",FIN_LOADED=false;
+const FTABS=["wherenow","growth","whatif","invoices","expenses","tax","drafts","sync","settings"];
+let SCOPE="business",BIZ="dashboard",FIN="wherenow",FIN_LOADED=false;
 function showBiz(n){BIZ=n;document.querySelectorAll("#biz-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.tab===n));TABS.forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==n));}
-function showFin(n){FIN=n;document.querySelectorAll("#fin-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.ftab===n));FTABS.forEach(v=>$("#fview-"+v).classList.toggle("hidden",v!==n));const pb=$("#fin-period-bar");if(pb)pb.classList.toggle("hidden",["drafts","sync"].includes(n));finRender(n);}
+function showFin(n){FIN=n;document.querySelectorAll("#fin-tabs .tab").forEach(x=>x.setAttribute("aria-selected",x.dataset.ftab===n));FTABS.forEach(v=>$("#fview-"+v).classList.toggle("hidden",v!==n));const pb=$("#fin-period-bar");if(pb)pb.classList.toggle("hidden",!["invoices","expenses","tax"].includes(n));finRender(n);}
 function setScope(s){SCOPE=s;document.querySelectorAll(".toptab").forEach(x=>x.setAttribute("aria-selected",x.dataset.scope===s));$("#business-root").classList.toggle("hidden",s!=="business");$("#finance-root").classList.toggle("hidden",s!=="finance");$("#biz-tabs").classList.toggle("hidden",s!=="business");$("#fin-tabs").classList.toggle("hidden",s!=="finance");}
-function applyHash(){const h=(location.hash||"").replace(/^#/,"");const parts=h.split("/");const sc=parts[0],sub=parts[1];if(sc==="finance"){setScope("finance");showFin(FTABS.includes(sub)?sub:"overview");}else{setScope("business");showBiz(TABS.includes(sub)?sub:"dashboard");}}
+function applyHash(){const h=(location.hash||"").replace(/^#/,"");const parts=h.split("/");const sc=parts[0],sub=parts[1];if(sc==="finance"){setScope("finance");showFin(FTABS.includes(sub)?sub:"wherenow");}else{setScope("business");showBiz(TABS.includes(sub)?sub:"dashboard");}}
 function go(scope,sub){location.hash=scope+"/"+sub;}
 document.querySelectorAll(".toptab").forEach(t=>t.onclick=()=>go(t.dataset.scope,t.dataset.scope==="finance"?FIN:BIZ));
 document.querySelectorAll("#biz-tabs .tab").forEach(t=>t.onclick=()=>go("business",t.dataset.tab));
@@ -831,6 +875,299 @@ FINR.sync=async(v)=>{
  <div class="card" style="margin-top:14px"><h3>Recent syncs</h3><div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Started</th><th style="text-align:left">Trigger</th><th style="text-align:left">Status</th><th style="text-align:left">Result</th></tr></thead><tbody>${(s.runs||[]).map(r=>`<tr><td>${ukd(r.started_at)}</td><td>${esc(r.trigger||"")}</td><td>${esc(r.status)}</td><td>${esc(r.message||"")}</td></tr>`).join("")||'<tr><td class="note" colspan="4">No syncs yet.</td></tr>'}</tbody></table></div></div>`;
  const sn=$("#sync-now");if(sn)sn.onclick=async()=>{sn.disabled=true;sn.textContent="Syncing\u2026";try{await fapi("sync_now",{});toast("Sync started");finRender("sync");}catch(e){toast(e.message);}finally{sn.disabled=false;sn.textContent="Sync now";}};
 };
+/* ===== PLANNING REBUILD (ported fork visuals; engine in finance-plan.js) ===== */
+const FI = FinancePlan._internal;
+let PLAN = null, PLAN_INPUTS = null;
+function gp(x){ return FinancePlan.fmtGbp(x); }            // pounds -> £
+function pc(r,dp){ return FinancePlan.fmtPct(r,dp); }      // ratio -> %
+function lastDayISO(mkey){ const [y,m]=mkey.split("-").map(Number); const d=new Date(Date.UTC(y,m,0)).getUTCDate(); return mkey+"-"+String(d).padStart(2,"0"); }
+function mkFromPeriod(p){ const t=String(p||""); if(/^\d{4}-\d{2}/.test(t)) return t.slice(0,7); const m=/^([A-Za-z]{3})[a-z]*\s+(\d{4})$/.exec(t.trim()); if(m){const i=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[1].toLowerCase()); if(i>=0) return m[2]+"-"+String(i+1).padStart(2,"0");} const d=new Date(t); return isNaN(d)?t:(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")); }
+
+async function loadPlanInputs(){
+  try{ const {data}=await sb.from("finance_plan").select("inputs").eq("organisation_id",1).maybeSingle();
+    if(data&&data.inputs&&Object.keys(data.inputs).length) return data.inputs; }catch(e){}
+  return JSON.parse(JSON.stringify(FinancePlan.DEFAULTS));
+}
+async function savePlanInputs(inputs){
+  const {data:{user}}=await sb.auth.getUser();
+  const {error}=await sb.from("finance_plan").upsert({organisation_id:1, inputs, updated_at:new Date().toISOString(), updated_by:user?user.id:null},{onConflict:"organisation_id"});
+  if(error) throw new Error(error.message);
+}
+async function planEdge(today){
+  const tyY=FI.taxYearStart(today).y;
+  const thisMonth=FI.monthKey(today);
+  const from=(tyY-1)+"-04-06";
+  const toISO=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+  const winStart=FI.addMonths(thisMonth,-6), winEnd=FI.addMonths(thisMonth,-1);
+  const [prof,pTY,pPrev,pCal,owed,cats]=await Promise.all([
+    fapi("profit_report",{period:"custom",from,to:toISO,group_by:"month"}),
+    fapi("finance_summary",{period:"this_tax_year"}),
+    fapi("finance_summary",{period:"last_tax_year"}),
+    fapi("finance_summary",{period:"this_year"}),
+    fapi("money_owed"),
+    fapi("expenses_by_category",{period:"custom",from:winStart+"-01",to:lastDayISO(winEnd)}),
+  ]);
+  const months=FI.monthRange(FI.monthKey(from), thisMonth);
+  const pm={}; (prof.rows||[]).forEach(r=>{ pm[mkFromPeriod(r.period)]={paid:(r.received_pence||0)/100,expenses:(r.expenses_pence||0)/100,invoiced:(r.invoiced_pence||0)/100}; });
+  const edgeMonths=months.map(m=>Object.assign({month:m,paid:0,expenses:0,invoiced:0}, pm[m]||{}));
+  const mapPeriod=s=>{const f=s.figures||{};return {paid:(f.received_pence||0)/100,revenue:(f.received_pence||0)/100,invoiced:(f.invoiced_pence||0)/100,expenses:(f.expenses_pence||0)/100,profit:(f.profit_pence||0)/100,margin:(f.margin==null?null:Number(f.margin)),start:s.period&&s.period.from,end:s.period&&s.period.to,label:s.period&&s.period.label};};
+  const fty=pTY.figures||{};
+  const receivables={outstanding_total:(fty.owed_pence||0)/100,overdue_total:(fty.overdue_pence||0)/100,overdue_count:fty.overdue_count||0,
+    outstanding:(owed.invoices||[]).map(i=>({number:i.invoice_number,customer:i.customer,date:i.date,due_date:i.due_date,status:i.status,balance:penceNum(i.still_owed)/100,total:penceNum(i.total)/100,days_overdue:i.days_overdue||0}))};
+  const wc={}; (cats.rows||[]).forEach(r=>{ wc[r.category]=(wc[r.category]||0)+(Number(r.total)||0)/100; });
+  return {months:edgeMonths,periods:{tax_year:mapPeriod(pTY),previous_tax_year:mapPeriod(pPrev),calendar_ytd:mapPeriod(pCal)},receivables,window_categories:wc,twelve_categories:wc,status:{mode:"live"}};
+}
+async function ensurePlan(force){
+  if(PLAN&&!force) return PLAN;
+  const today=new Date();
+  PLAN_INPUTS=await loadPlanInputs();
+  const edge= (window.__PLAN_EDGE_STUB) || await planEdge(today);
+  PLAN=FinancePlan.buildDashboard(edge, PLAN_INPUTS, FinancePlan.BENCHMARKS, today);
+  return PLAN;
+}
+
+/* ---- small UI helpers ---- */
+function pbar(share, markShare, cls){
+  const pctW=Math.max(0,Math.min(1,share||0))*100;
+  const mark=(markShare!=null)?`<span class="pbar-mark" style="left:${Math.max(0,Math.min(1,markShare))*100}%"></span>`:"";
+  return `<div class="pbar ${cls||''}"><i style="width:${pctW}%"></i>${mark}</div>`;
+}
+function planLineDataset(value,label){ return {type:"line",label:label||"Plan",data:null,_const:value,borderColor:"#d7c6c5",borderWidth:1.5,borderDash:[6,4],pointRadius:0,fill:false,order:0}; }
+function withConst(ds,n){ return ds.map(d=>d._const!=null?Object.assign({},d,{data:Array(n).fill(d._const)}):d); }
+
+/* ---- WHERE YOU'RE AT ---- */
+FINR.wherenow=async(v)=>{
+  const P=await ensurePlan();
+  const pr=P.profile, pos=P.position, be=P.breakeven, plan=P.plan, rec=P.receivables;
+  const keptShare=pr?FinancePlan.margin(pr.revenue,pr.expenses):null;
+  const planLabel=plan.label||"plan";
+  const bigOverdue=(rec.outstanding||[]).filter(r=>r.days_overdue>0).sort((a,b)=>b.days_overdue-a.days_overdue)[0];
+  const m12=P.months_12||[];
+  v.innerHTML=`
+  <p class="lead">${pr?`Over ${pr.from} to ${pr.to} you brought in <b>${gp(pr.revenue)}</b> a month and kept <b>${pc(keptShare,0)}</b> of it.`:"Not enough recent data yet."}
+  ${plan.revenue_monthly?`<br>Your ${esc(planLabel)} needs <b>${gp(plan.revenue_monthly)}</b> a month, so you're <b>${pc(pos.revenue.share,0)}</b> of the way there.`:""}</p>
+
+  <div class="heroes planrow">
+    <div class="hero accent"><span class="k">Profit margin, tax year so far</span><span class="big">${pc(P.kpis.margin_tax_year,1)}</span>
+      ${pbar(pos.margin.share, Math.min(1,(P.target_margin)/(Math.max(P.kpis.margin_tax_year||0,P.target_margin)||1)), "")}
+      <div class="pbar-ends"><span>0%</span><span>${pc(P.target_margin,0)} benchmark</span></div>
+      <span class="note">${(P.kpis.margin_tax_year!=null&&P.kpis.margin_tax_year>=P.target_margin)?`Comfortably past the ${pc(P.target_margin,0)} design agency benchmark.`:`Working towards the ${pc(P.target_margin,0)} design agency benchmark.`}</span></div>
+    <div class="hero"><span class="k">Money in a month ${pr?`(${pr.from} to ${pr.to})`:""}</span><span class="big">${gp(pos.revenue.value)}</span>
+      ${pbar(pos.revenue.share)}<div class="pbar-ends"><span>${gp(pos.revenue.gap)} to go</span><span>Plan ${gp(pos.revenue.goal)}</span></div>
+      <span class="note">Average paid into the business each month.</span></div>
+    <div class="hero"><span class="k">Profit a month ${pr?`(${pr.from} to ${pr.to})`:""}</span><span class="big">${gp(pos.profit.value)}</span>
+      ${pbar(pos.profit.share)}<div class="pbar-ends"><span>${gp(pos.profit.gap)} to go</span><span>Plan ${gp(pos.profit.goal)}</span></div>
+      <span class="note">Before tax and before you pay yourself.</span></div>
+    <div class="hero pink"><span class="k">Owed to you</span><span class="big">${gp(rec.outstanding_total)}</span>
+      <span class="note">${bigOverdue?`${gp(bigOverdue.balance)} overdue: ${esc(bigOverdue.customer)}, ${bigOverdue.days_overdue} days late.`:"Nothing overdue."}</span></div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><div class="card-head"><h2>Money in, money out</h2>
+    <p class="note">Paid invoices and Zoho expenses, last 12 months. The faded part of each green bar is the gap to your ${gp(plan.revenue_monthly)} plan.</p></div>
+    <div style="height:320px"><canvas id="pc-inout"></canvas></div></div>
+
+  <div class="cgrid" style="margin-top:14px">
+    <div class="card"><div class="card-head"><h2>Where the money goes</h2><p class="note">Average a month by Zoho expense account${pr?`, ${pr.from} to ${pr.to}`:""}.</p></div>
+      <div style="height:340px"><canvas id="pc-wmg"></canvas></div></div>
+    <div class="card">${breakevenCard(be,pos)}</div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><div class="card-head"><h2>Owed to you</h2></div>${owedTable(rec)}</div>
+  <p class="note" style="margin-top:14px">All figures in GBP. Dates are dd/MM/yyyy. Estimates for review with an accountant, not financial advice.</p>`;
+
+  // money in / out chart
+  const labels=m12.map(r=>r.label);
+  finChart("pc-inout",{data:{labels,datasets:withConst([
+    {type:"bar",label:"Money in",data:m12.map(r=>r.paid),backgroundColor:"#8faa5f",stack:"in",maxBarThickness:26,borderRadius:3},
+    {type:"bar",label:"Gap to plan",data:m12.map(r=>Math.max(0,(plan.revenue_monthly||0)-r.paid)),backgroundColor:"rgba(143,170,95,0.22)",stack:"in",maxBarThickness:26},
+    {type:"bar",label:"Money out",data:m12.map(r=>r.expenses),backgroundColor:"#5b8fd6",stack:"out",maxBarThickness:26,borderRadius:3},
+    planLineDataset(plan.revenue_monthly, (plan.label||"Plan")+" "+gp(plan.revenue_monthly)+" a month"),
+  ],labels.length)},options:{maintainAspectRatio:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12,boxHeight:12,filter:i=>i.text!=="Plan"}},tooltip:{callbacks:{label:c=>c.dataset.label+": "+gp(c.raw)}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:FGRID},ticks:{callback:poundsTick}}}}});
+
+  // where the money goes
+  const wmg=P.expense_breakdown||[];
+  finChart("pc-wmg",{type:"bar",data:{labels:wmg.map(r=>r.account),datasets:[{label:"A month",data:wmg.map(r=>r.monthly_avg),backgroundColor:"#5b8fd6",maxBarThickness:22,borderRadius:3}]},options:{indexAxis:"y",maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>gp(c.raw)+" a month"}}},scales:{x:{grid:{color:FGRID},ticks:{callback:poundsTick}},y:{grid:{display:false}}}}});
+};
+function breakevenCard(be,pos){
+  const bn=be.now, b=bn.baseline;
+  const avgIn=pos.revenue.value||0, share=avgIn?Math.min(1,bn.breakeven_revenue/avgIn):0;
+  const rows=(b.rows||[]).filter(r=>r.include).sort((a,b2)=>b2.monthly_cost-a.monthly_cost);
+  return `<div class="card-head"><h2>Breakeven now</h2><p class="note">The money in you need each month to cover your running costs, ${bn.label}.${bn.override_notes?" "+esc(bn.override_notes):""}</p></div>
+  <span class="big">${gp(bn.breakeven_revenue)}<small> a month</small></span>
+  ${pbar(share,null,"wide")}<div class="pbar-ends"><span>Breakeven ${gp(bn.breakeven_revenue)}</span><span>You average ${gp(avgIn)} in</span></div>
+  <table class="kvtab" style="margin-top:10px">
+    <tr class="tot"><td>Running costs now</td><td class="num">${gp(bn.running_costs)} a month</td></tr>
+    <tr><td class="ind">Subscriptions</td><td class="num">${gp(b.subscriptions)}</td></tr>
+    <tr><td class="ind">Day-to-day spend</td><td class="num">${gp(b.day_to_day)}</td></tr>
+    <tr><td class="ind">Freelancers</td><td class="num">${gp(b.freelancer)}</td></tr>
+    <tr><td>One-offs this month</td><td class="num">${gp(bn.one_off_costs)}</td></tr>
+    <tr><td>Breakeven (recent average)</td><td class="num">${gp(be.breakeven_revenue)} a month</td></tr>
+  </table>
+  <details style="margin-top:8px"><summary>Show this month's baseline costs</summary>
+    <div class="sc-wrap"><table style="width:100%;font-size:13px;margin-top:6px"><thead><tr><th style="text-align:left">Cost</th><th class="num">A month</th><th style="text-align:left">How often</th><th style="text-align:left">Contract end</th><th style="text-align:left">Notes</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${esc(r.name)}${r.action&&r.action!=="keep"?` <span class="rag n" style="padding:0 6px">${esc(r.action)}</span>`:""}</td><td class="num">${r.amount_missing?'<span class="nd">To confirm</span>':gp(r.monthly_cost)}</td><td>${esc(r.frequency)}</td><td class="muted">${r.contract_end?esc(r.contract_end_display):"Not set"}</td><td class="muted">${esc(r.notes||"")}</td></tr>`).join("")}
+    </tbody></table></div></details>`;
+}
+function owedTable(rec){
+  const rows=rec.outstanding||[];
+  if(!rows.length) return '<p class="note">Nothing outstanding.</p>';
+  return `<div class="sc-wrap"><table style="width:100%;font-size:13px"><thead><tr><th style="text-align:left">Invoice</th><th style="text-align:left">Customer</th><th style="text-align:left">Due</th><th></th><th class="num">Balance</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td>${esc(r.number)}</td><td>${esc(r.customer)}</td><td class="muted">${esc(r.due_date||"")}</td><td>${r.days_overdue>0?`<span class="rag r" style="padding:1px 7px">${r.days_overdue} days overdue</span>`:'<span class="rag n" style="padding:1px 7px">Not due yet</span>'}</td><td class="num">${gp(r.balance)}</td></tr>`).join("")}
+  <tr class="tot"><td><b>Total</b></td><td></td><td></td><td></td><td class="num"><b>${gp(rec.outstanding_total)}</b></td></tr></tbody></table></div>`;
+}
+
+/* ---- GROWTH PLAN ---- */
+FINR.growth=async(v)=>{
+  const P=await ensurePlan();
+  const g=P.growth, cur=(g.years||[]).find(y=>y.status==="current")||(g.years||[])[0];
+  if(!cur){ v.innerHTML='<p class="note">No growth plan set. Add plan years in Settings.</p>'; return; }
+  const plan=P.plan;
+  const starts=[]; cur.months.forEach(m=>{ (m.clients||[]).forEach(c=>{ const cd=(g.settings.clients||[]).find(x=>x.id===c.id); if(cd&&(String(cd.start).slice(0,7))===m.month) starts.push({month:m.month,label:m.label,name:c.name,amount:c.amount,kind:c.kind}); }); });
+  const startList=starts.map((s,i)=>`<span class="startitem"><b>${i+1}</b> ${esc(s.name)} from ${esc(s.label)} (${gp(s.amount)} ${s.kind==="change"?"change":"a month"})</span>`).join("");
+  v.innerHTML=`
+  <div class="heroes planrow"><div class="hero"><span class="k">Clients by December</span><span class="big">${cur.end_clients}</span><span class="note">Starts the year with ${cur.start_clients}. Counts retainers and planned new clients.</span></div></div>
+
+  <div class="card" style="margin-top:14px"><div class="card-head"><h2>Month by month</h2>
+    <p class="note">Solid green is work you have now. Faded green is planned new work. Blue is money out. The dashed line is your ${gp(plan.revenue_monthly)} a month plan.</p></div>
+    <div style="height:360px"><canvas id="pc-growth"></canvas></div>
+    ${startList?`<div class="startlist">${startList}</div>`:""}</div>
+
+  <div class="card" style="margin-top:14px"><div class="card-head"><h2>Quarter goals${cur.title?` <span class="note">${esc(cur.title)}</span>`:""}</h2></div>
+    <div class="qgrid">${cur.quarters.map(q=>`<div class="qcard"><div class="qh"><b>${esc(q.label)}</b> <span class="muted">${esc(q.span)}</span> <span class="rag ${({ahead:'g','on track':'g','in progress':'a',behind:'r',upcoming:'n'})[q.state]||'n'}" style="padding:1px 7px">${esc(q.state)}</span></div>
+      <p class="note">${esc(q.focus||"")}</p>
+      <div class="qk">Money in goal</div><div class="qv">${gp(q.goal_revenue)}</div>
+      <table class="kvtab"><tr><td>Profit</td><td class="num">${gp(q.goal_profit)}</td></tr><tr><td>Monthly income by the end</td><td class="num">${gp(q.run_rate_end)}</td></tr><tr><td>Clients by the end</td><td class="num">${q.clients_end}</td></tr></table>
+      ${q.starts&&q.starts.length?`<p class="note">Starting: ${q.starts.map(esc).join(", ")}</p>`:""}</div>`).join("")}</div></div>
+
+  <div class="cgrid" style="margin-top:14px">
+    <div class="card"><div class="card-head"><h2>How the costs grow</h2></div>${costsGrowCard(g,plan)}</div>
+    <div class="card"><div class="card-head"><h2>Things to know</h2></div><ul class="bullets">${(cur.notes||[]).map(n=>`<li>${esc(n)}</li>`).join("")||'<li class="note">Nothing to flag.</li>'}</ul>
+      <p class="note" style="margin-top:8px">Change the planned clients and cost assumptions in Settings.</p></div></div>
+
+  <div class="card" style="margin-top:14px"><details><summary>Show the monthly figures</summary>
+    <div class="sc-wrap"><table style="width:100%;font-size:13px;margin-top:6px"><thead><tr><th style="text-align:left">Month</th><th class="num">Current clients</th><th class="num">New work</th><th class="num">Money in</th><th class="num">Subscriptions</th><th class="num">Freelancers</th><th class="num">Day-to-day</th><th class="num">Tools</th><th class="num">One-offs</th><th class="num">Money out</th></tr></thead><tbody>
+    ${cur.months.map(m=>`<tr><td>${esc(m.label)}</td><td class="num">${gp(m.current_clients)}</td><td class="num">${gp(m.new_clients)}</td><td class="num"><b>${gp(m.revenue)}</b></td><td class="num">${gp(m.subscriptions)}</td><td class="num">${gp(m.freelancer)}</td><td class="num">${gp(m.day_to_day)}</td><td class="num">${gp(m.tools)}</td><td class="num">${gp(m.one_off_costs)}</td><td class="num"><b>${gp(m.expenses)}</b></td></tr>`).join("")}
+    </tbody></table></div></details></div>`;
+
+  const labels=cur.months.map(m=>m.label);
+  finChart("pc-growth",{data:{labels,datasets:withConst([
+    {type:"bar",label:"Current clients",data:cur.months.map(m=>m.current_clients),backgroundColor:"#8faa5f",stack:"rev",maxBarThickness:30,borderRadius:3},
+    {type:"bar",label:"New clients and price changes (planned)",data:cur.months.map(m=>m.new_clients),backgroundColor:"rgba(143,170,95,0.30)",stack:"rev",maxBarThickness:30},
+    {type:"bar",label:"Money out",data:cur.months.map(m=>m.expenses),backgroundColor:"#5b8fd6",stack:"out",maxBarThickness:30,borderRadius:3},
+    {type:"line",label:"Profit",data:cur.months.map(m=>m.profit),borderColor:"#8a8678",borderWidth:2,borderDash:[5,4],pointRadius:0,fill:false},
+    planLineDataset(plan.revenue_monthly,"Plan"),
+  ],labels.length)},options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},plugins:{legend:{position:"bottom",labels:{boxWidth:12,boxHeight:12,filter:i=>i.text!=="Plan"}},tooltip:{callbacks:{label:c=>c.dataset.label+": "+gp(c.raw)}}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,grid:{color:FGRID},ticks:{callback:poundsTick}}}}});
+};
+function costsGrowCard(g,plan){
+  const s=g.settings||g;
+  return `<ul class="bullets">
+    <li><b>Subscriptions</b> come from your baseline costs, month by month.</li>
+    <li><b>Freelancers</b>: ${pc(s.freelancer_share,0)} of the money from new clients, as in your plan. Your existing clients assume no freelancers.</li>
+    <li><b>Day-to-day spend</b>: ${gp(s.day_to_day_base)} a month plus ${pc(s.day_to_day_share,0)} of new work.</li>
+    <li><b>Tools</b>: ${gp(s.tools_per_client)} a month for each new client (extra seats and storage).</li>
+    <li><b>One-offs</b> such as instalments are added in their month.</li>
+    <li><b>Profit</b> is before tax and before you pay yourself.</li>
+  </ul>
+  <p class="note" style="margin-top:6px">Each time the dashboard loads, finished months use real Zoho figures and future months move by the recent gap between actual and plan, so the goals still add up to the year.</p>`;
+}
+
+/* ---- WHAT IF ---- */
+let WHATIF_ON={};
+FINR.whatif=async(v)=>{
+  const P=await ensurePlan();
+  const ideas=P.what_if||[], fc=P.forecast||[];
+  const baseRev=fc.reduce((s,r)=>s+r.revenue_planning,0), baseExp=fc.reduce((s,r)=>s+r.expenses,0);
+  const render=()=>{
+    let dRev=0,dCost=0; ideas.forEach(i=>{ if(WHATIF_ON[i.id]){ dRev+=i.deltas.reduce((s,d)=>s+d.revenue,0); dCost+=i.deltas.reduce((s,d)=>s+d.cost,0);} });
+    const n=fc.length||1;
+    const beforeM=FinancePlan.margin(baseRev,baseExp), afterM=FinancePlan.margin(baseRev+dRev,baseExp+dCost);
+    $("#wi-sum").innerHTML=`Over the next ${n} months, the ticked changes would move profit by <b>${gp((dRev-dCost)/n)}</b> a month and margin from <b>${pc(beforeM)}</b> to <b>${pc(afterM)}</b> ${afterM>=(P.target_margin)?'<span class="rag g" style="padding:1px 7px">meets target</span>':''}.`;
+  };
+  v.innerHTML=`<div class="sc-head"><h2>What if</h2><span class="note">Small, realistic changes from your coaching and brief. Tick any to combine them on the next ${fc.length} months.</span></div>
+  <div class="card" id="wi-sumcard" style="margin:8px 0"><p id="wi-sum" class="note">Tick an idea to see the effect.</p></div>
+  <div class="wigrid">${ideas.map(i=>`<label class="wicard"><div class="wihead"><input type="checkbox" data-wi="${esc(i.id)}" ${WHATIF_ON[i.id]?"checked":""}><b>${esc(i.title)}</b> <span class="rag n" style="padding:0 6px">${esc(i.kind)}</span></div>
+    <p class="note">${esc(i.why||"")}</p><p>${esc(i.effect)}</p>${i.url?`<p class="note"><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.source||"source")}</a></p>`:(i.source?`<p class="note">${esc(i.source)}</p>`:"")}</label>`).join("")||'<p class="note">No ideas yet.</p>'}</div>`;
+  v.querySelectorAll("[data-wi]").forEach(cb=>cb.onchange=()=>{ WHATIF_ON[cb.dataset.wi]=cb.checked; render(); });
+  render();
+};
+
+/* ---- SETTINGS & PLAN ---- */
+function inRows(arr){ return JSON.parse(JSON.stringify(arr||[])); }
+FINR.settings=async(v)=>{
+  await ensurePlan();
+  const I=JSON.parse(JSON.stringify(PLAN_INPUTS));
+
+  v.innerHTML=`<div class="sc-head"><h2>Settings &amp; plan</h2><span class="note">Change anything here, then save. These drive the planning tabs; edits recompute live.</span></div>
+  <div id="set-forms"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin:14px 0 4px"><button class="btn" id="set-reset">Reload saved</button><button class="btn primary" id="set-save">Save &amp; recompute</button></div>`;
+  const root=$("#set-forms");
+  function section(title,note,body){ return `<div class="card" style="margin-bottom:12px"><div class="card-head"><h3>${title}</h3>${note?`<p class="note">${note}</p>`:""}</div>${body}</div>`; }
+  function fld(label,path,val,type){ return `<label class="setf">${label}<input class="tgt-in" data-path="${path}" type="${type||'text'}" value="${val==null?'':String(val).replace(/"/g,'&quot;')}"></label>`; }
+  function sel(label,path,val,opts){ return `<label class="setf">${label}<select class="tgt-in" data-path="${path}">${opts.map(o=>`<option value="${o}" ${String(val)===o?"selected":""}>${o}</option>`).join("")}</select></label>`; }
+  const plan=I.plan||{};
+  const tbl=(id,cols,rows)=>`<div class="sc-wrap"><table class="settab" data-tbl="${id}"><thead><tr>${cols.map(c=>`<th>${c.label}</th>`).join("")}<th></th></tr></thead><tbody>
+    ${rows.map((r,ri)=>`<tr data-ri="${ri}">${cols.map(c=>c.type==="sel"?`<td><select data-col="${c.key}">${c.opts.map(o=>`<option ${String(r[c.key]??"")===o?"selected":""}>${o}</option>`).join("")}</select></td>`:c.type==="chk"?`<td style="text-align:center"><input type="checkbox" data-col="${c.key}" ${r[c.key]?"checked":""}></td>`:`<td><input data-col="${c.key}" value="${r[c.key]==null?"":String(r[c.key]).replace(/"/g,'&quot;')}"></td>`).join("")}<td><button class="btn small rowdel">Remove</button></td></tr>`).join("")}
+    </tbody></table></div><button class="btn small addrow" data-tbl="${id}">Add a line</button>`;
+
+  root.innerHTML=
+  section("Targets &amp; plan","The plan comes from your 28/10/2026 coaching session. Margin benchmark is the 18% design-agency figure.",
+    `<div class="setgrid">
+      ${fld("Target margin (%)","target_margin_pct",Math.round((I.target_margin||0.18)*1000)/10,"number")}
+      ${fld("Plan: money in a month (£)","plan.revenue_monthly",plan.revenue_monthly,"number")}
+      ${fld("Plan: business costs a month (£)","plan.business_expenses_monthly",plan.business_expenses_monthly,"number")}
+      ${fld("Plan: share on freelancers (%)","plan.freelancer_share_pct",Math.round((plan.freelancer_share||0)*10000)/100,"number")}
+      ${fld("Months of actuals to average","actuals_window_months",I.actuals_window_months,"number")}
+      ${fld("Forecast months (3 to 6)","forecast_months",I.forecast_months,"number")}
+      ${sel("Profit basis","profit_basis",I.profit_basis,["cash","accrual"])}
+      ${sel("Cost planning basis","cost_planning_basis",I.cost_planning_basis,["high","mid","low"])}
+    </div>`)+
+  section("Retainers","Confirmed monthly retainers. Leave start and end blank if ongoing.",
+    tbl("retainers",[{key:"name",label:"Name"},{key:"monthly_amount",label:"A month (£)"},{key:"start",label:"Start (YYYY-MM)"},{key:"end",label:"End"},{key:"notes",label:"Notes"}], inRows(I.retainers)))+
+  section("Growth plan","Planned new clients and price changes. Type: client (new work), change (fixed £ change), rise (% on recurring). Start is the first month billed (YYYY-MM).",
+    tbl("growth_clients",[{key:"name",label:"Name"},{key:"kind",label:"Type",type:"sel",opts:["client","change","rise"]},{key:"monthly",label:"A month (£)"},{key:"pct",label:"Rise (%)"},{key:"start",label:"From"},{key:"end",label:"Until"},{key:"notes",label:"Notes"}], inRows((I.growth||{}).clients)))+
+  section("Baseline costs","Subscriptions and contracts. A start or end date (YYYY-MM-DD) moves the cost in the forecast.",
+    tbl("baseline",[{key:"include",label:"On",type:"chk"},{key:"name",label:"Name"},{key:"low",label:"Low (£)"},{key:"high",label:"High (£)"},{key:"planning",label:"Planning (£)"},{key:"frequency",label:"How often",type:"sel",opts:["monthly","quarterly","annual"]},{key:"cost_type",label:"Type",type:"sel",opts:["fixed","variable"]},{key:"source",label:"Source",type:"sel",opts:["business","personal"]},{key:"action",label:"Action",type:"sel",opts:["keep","swap","ending","cancelled"]},{key:"start",label:"Starts"},{key:"ends",label:"Ends"},{key:"notes",label:"Notes"}], inRows(I.baseline)))+
+  section("One-off income","Shown in the forecast in the month given (YYYY-MM).",
+    tbl("one_off_income",[{key:"name",label:"Income"},{key:"amount",label:"Amount (£)"},{key:"month",label:"Month"},{key:"notes",label:"Notes"}], inRows(I.one_off_income)))+
+  section("One-off costs","Shown in the forecast in the month given (YYYY-MM).",
+    tbl("one_off_expenses",[{key:"name",label:"Cost"},{key:"amount",label:"Amount (£)"},{key:"month",label:"Month"},{key:"source",label:"Source",type:"sel",opts:["business","personal"]},{key:"notes",label:"Notes"}], inRows(I.one_off_expenses)))+
+  section("Months you know will be different","Hand-entered figures for one month, e.g. no freelancers in January.",
+    tbl("month_overrides",[{key:"month",label:"Month (YYYY-MM)"},{key:"freelancer",label:"Freelancers (£)"},{key:"day_to_day",label:"Day-to-day (£)"},{key:"notes",label:"Notes"}], inRows(I.month_overrides)))+
+  section("Transfers to ignore","Anything whose name, account or description contains this text is set aside, not counted as business money.",
+    tbl("exclusion_rules",[{key:"label",label:"Label"},{key:"pattern",label:"Text to match"},{key:"amount",label:"Amount (optional £)"}], inRows(I.exclusion_rules)))+
+  section("Freelancer","",
+    `<div class="setgrid">${fld("Name","freelancer.name",(I.freelancer||{}).name)}${fld("Hourly cost (£)","freelancer.hourly_cost",(I.freelancer||{}).hourly_cost,"number")}${fld("Planning hours a month","freelancer.planning_hours_per_month",(I.freelancer||{}).planning_hours_per_month,"number")}</div>`);
+
+  // row add/remove
+  root.querySelectorAll(".addrow").forEach(b=>b.onclick=()=>{ const tb=root.querySelector(`table[data-tbl="${b.dataset.tbl}"] tbody`); const first=tb.querySelector("tr"); const tr=document.createElement("tr"); tr.innerHTML=(first?first.innerHTML.replace(/value="[^"]*"/g,'value="').replace(/checked/g,"").replace(/selected/g,""):""); tr.querySelectorAll("input,select").forEach(x=>{if(x.type==="checkbox")x.checked=false;else x.value="";}); tb.appendChild(tr); tr.querySelector(".rowdel").onclick=()=>tr.remove(); });
+  root.querySelectorAll(".rowdel").forEach(b=>b.onclick=()=>b.closest("tr").remove());
+
+  const setPath=(obj,path,val)=>{ const ks=path.split("."); let o=obj; for(let i=0;i<ks.length-1;i++){ o[ks[i]]=o[ks[i]]||{}; o=o[ks[i]]; } o[ks[ks.length-1]]=val; };
+  function collect(){
+    const out=JSON.parse(JSON.stringify(PLAN_INPUTS));
+    root.querySelectorAll("[data-path]").forEach(el=>{ let val=el.value; if(el.type==="number"){ val=val===""?null:Number(val); } setPath(out, el.dataset.path, val); });
+    // derived
+    if(out.target_margin_pct!=null){ out.target_margin=Number(out.target_margin_pct)/100; delete out.target_margin_pct; }
+    if(out.plan&&out.plan.freelancer_share_pct!=null){ out.plan.freelancer_share=Number(out.plan.freelancer_share_pct)/100; delete out.plan.freelancer_share_pct; }
+    const numKeys=new Set(["monthly_amount","monthly","pct","amount","low","high","planning","freelancer","day_to_day","hourly_cost","planning_hours_per_month"]);
+    function readTbl(id){ const rows=[]; root.querySelectorAll(`table[data-tbl="${id}"] tbody tr`).forEach(tr=>{ const o={}; tr.querySelectorAll("[data-col]").forEach(c=>{ const k=c.dataset.col; let val=c.type==="checkbox"?c.checked:c.value; if(c.type!=="checkbox"&&numKeys.has(k)){ val=(val===""||val==null)?null:Number(val);} o[k]=val; }); if(Object.values(o).some(x=>x!==""&&x!=null&&x!==false)) rows.push(o); }); return rows; }
+    const ret=readTbl("retainers").map(r=>Object.assign({id:(r.name||"r").toLowerCase().replace(/[^a-z0-9]+/g,"_")},r));
+    out.retainers=ret;
+    out.growth=out.growth||{}; out.growth.clients=readTbl("growth_clients").map(r=>Object.assign({id:(r.name||"c").toLowerCase().replace(/[^a-z0-9]+/g,"_")},r));
+    // keep growth years & settings from existing
+    out.growth.years=(PLAN_INPUTS.growth||{}).years; 
+    ["freelancer_share","day_to_day_base","day_to_day_share","tools_per_client","vat_threshold"].forEach(k=>{ if((PLAN_INPUTS.growth||{})[k]!=null) out.growth[k]=PLAN_INPUTS.growth[k]; });
+    out.baseline=readTbl("baseline").map((r,i)=>Object.assign({id:(r.name||("b"+i)).toLowerCase().replace(/[^a-z0-9]+/g,"_")}, {locked:false,non_deductible:false,contract_end:""}, (PLAN_INPUTS.baseline[i]||{}), r));
+    out.one_off_income=readTbl("one_off_income").map((r,i)=>Object.assign({id:"oi"+i},r));
+    out.one_off_expenses=readTbl("one_off_expenses").map((r,i)=>Object.assign({id:"oe"+i},r));
+    out.month_overrides=readTbl("month_overrides");
+    out.exclusion_rules=readTbl("exclusion_rules");
+    return out;
+  }
+  $("#set-save").onclick=async()=>{ const btn=$("#set-save"); btn.disabled=true; btn.textContent="Saving\u2026"; try{ const ni=collect(); await savePlanInputs(ni); PLAN_INPUTS=ni; PLAN=null; await ensurePlan(true); toast("Saved. Plan recomputed."); go("finance","wherenow"); }catch(e){ toast(e.message); btn.disabled=false; btn.textContent="Save & recompute"; } };
+  $("#set-reset").onclick=async()=>{ PLAN_INPUTS=null; PLAN=null; try{ await ensurePlan(true); toast("Reloaded the saved plan. Unsaved edits dropped."); go("finance","settings"); }catch(e){ toast(e.message);} };
+};
+
 async function finRender(n){const sec=$("#fview-"+n);if(!sec||!FINR[n])return;sec.innerHTML='<p class="note">Loading\u2026</p>';try{await FINR[n](sec);}catch(e){sec.innerHTML=`<div class="banner err">Couldn't load this: ${esc(e.message)}</div>`;}}
 async function renderBizFin(){const el=$("#biz-fin");if(!el)return;try{const s=await fapi("finance_summary",{period:"this_tax_year"});const f=s.figures;el.innerHTML=`<div class="card-head"><h2>Money (from Finance)</h2><p class="note">${esc(s.period.label)} \u00b7 mirrored from Zoho. <a href="#finance/overview">Open Finance \u203a</a></p></div><div class="heroes" style="margin:8px 0 0"><div class="hero accent"><span class="k">Received</span><span class="v">${gbp(f.received_pence)}</span></div><div class="hero"><span class="k">Owed to you</span><span class="v">${gbp(f.owed_pence)}</span></div><div class="hero"><span class="k">Costs</span><span class="v">${gbp(f.expenses_pence)}</span></div><div class="hero"><span class="k">Profit</span><span class="v">${gbp(f.profit_pence)}</span></div></div>`;}catch(e){el.innerHTML=`<div class="card-head"><h2>Money (from Finance)</h2></div><p class="note">Finance figures aren't loading right now. <a href="#finance/overview">Open Finance \u203a</a></p>`;}}
 
